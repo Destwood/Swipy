@@ -11,7 +11,19 @@ const COMMIT_PX = 108;
 /** Cap live drag so release never animates from extreme off-screen offsets. */
 const MAX_DRAG_PX = 420;
 
+const FLICK_MIN_PX = 40;
+const FLICK_VELOCITY = 0.55;
+const VELOCITY_WINDOW_MS = 120;
+
 type Decision = "like" | "dislike" | null;
+
+export function resolveSwipe(x: number, velocity: number): Decision {
+  if (x > COMMIT_PX) return "like";
+  if (x < -COMMIT_PX) return "dislike";
+  if (x > FLICK_MIN_PX && velocity > FLICK_VELOCITY) return "like";
+  if (x < -FLICK_MIN_PX && velocity < -FLICK_VELOCITY) return "dislike";
+  return null;
+}
 
 export type SwipeValue = Exclude<Decision, null>;
 export type SwipeResult = boolean | void;
@@ -31,6 +43,7 @@ export function useCardSwipe(input: {
   const pointerIdRef = useRef<number | null>(null);
   const originX = useRef(0);
   const liveX = useRef(0);
+  const samples = useRef<Array<{ x: number; t: number }>>([]);
   const onLikeRef = useRef(input.onLike);
   const onSkipRef = useRef(input.onSkip);
   const onLaunchRef = useRef(input.onLaunch);
@@ -83,14 +96,20 @@ export function useCardSwipe(input: {
     setDragging(false);
     const x = liveX.current;
     liveX.current = 0;
+    const recent = samples.current.filter(
+      (sample) => performance.now() - sample.t <= VELOCITY_WINDOW_MS,
+    );
+    samples.current = [];
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const velocity =
+      first && last && last.t > first.t
+        ? (last.x - first.x) / (last.t - first.t)
+        : 0;
 
-    if (x > COMMIT_PX) {
-      run("like", x);
-      return;
-    }
-
-    if (x < -COMMIT_PX) {
-      run("dislike", x);
+    const value = resolveSwipe(x, velocity);
+    if (value) {
+      run(value, x);
       return;
     }
 
@@ -110,6 +129,8 @@ export function useCardSwipe(input: {
     const raw = clientX - originX.current;
     const x = Math.max(-MAX_DRAG_PX, Math.min(MAX_DRAG_PX, raw));
     liveX.current = x;
+    samples.current.push({ x, t: performance.now() });
+    if (samples.current.length > 12) samples.current.shift();
     setOffset(x);
   }, []);
 
@@ -124,6 +145,7 @@ export function useCardSwipe(input: {
       pointerIdRef.current = e.pointerId;
       originX.current = e.clientX - restX;
       liveX.current = restX;
+      samples.current = [];
       setDragging(true);
       setOffset(restX);
       e.currentTarget.setPointerCapture(e.pointerId);

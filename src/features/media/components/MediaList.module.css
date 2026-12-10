@@ -1,0 +1,57 @@
+@reference "../../../app/globals.css";
+
+.notice {
+  @apply mb-5 inline-block rounded-lg border border-sw-gold/30 bg-sw-gold/10 px-3 py-1.5 font-mono text-xs text-sw-gold;
+}
+
+.grid {
+  @apply m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.card {
+  @apply relative flex flex-col gap-1 rounded-xl border border-white/[0.06] bg-sw-surface p-4;
+}
+
+.cardTitle {
+  @apply font-display text-base font-bold text-sw-text;
+}
+
+.cardMeta {
+  @apply font-mono text-xs text-sw-muted;
+}
+
+.cardText {
+  @apply mt-1 font-body text-sm text-sw-text/80;
+}
+
+.remove {
+  @apply mt-2 w-fit cursor-pointer border-0 bg-transparent p-0 font-body text-xs text-sw-dislike hover:underline;
+}
+
+.form {
+  @apply mb-8 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_9rem_auto];
+}
+
+.field {
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+.fieldWide {
+  @apply sm:col-span-2;
+}
+
+.label {
+  @apply font-mono text-xs text-sw-muted;
+}
+
+.input {
+  @apply w-full rounded-lg border border-white/10 bg-sw-surface px-3 py-2 font-body text-sm text-sw-text outline-none focus:border-sw-accent;
+}
+
+.primary {
+  @apply cursor-pointer rounded-lg border-0 bg-sw-accent px-5 py-2 font-body text-sm font-semibold text-sw-bg disabled:cursor-default disabled:opacity-50;
+}
+
+.empty {
+  @apply font-body text-sm text-sw-muted;
+}

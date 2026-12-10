@@ -28,6 +28,18 @@ function SkeletonTiles({ count }: { count: number }) {
   );
 }
 
+export function LibraryGridSkeleton({ docked = false }: { docked?: boolean }) {
+  return (
+    <ul
+      className={`${styles.grid} ${docked ? styles.gridDocked : ""}`}
+      aria-busy="true"
+      aria-label="Loading games"
+    >
+      <SkeletonTiles count={24} />
+    </ul>
+  );
+}
+
 const PIN_KEY = "swipy:library-filters-pinned";
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -169,13 +181,7 @@ export function LibraryCatalog({
           {error ? <p className={styles.error}>{error}</p> : null}
 
           {loading ? (
-            <ul
-              className={`${styles.grid} ${docked ? styles.gridDocked : ""}`}
-              aria-busy="true"
-              aria-label="Loading games"
-            >
-              <SkeletonTiles count={24} />
-            </ul>
+            <LibraryGridSkeleton docked={docked} />
           ) : games.length === 0 && !hasMore && !error ? (
             <div className={styles.empty}>
               <p className={styles.emptyTitle}>No games found</p>

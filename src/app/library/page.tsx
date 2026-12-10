@@ -1,7 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { LibraryCatalog } from "@/features/games/components/LibraryCatalog";
+import {
+  LibraryCatalog,
+  LibraryGridSkeleton,
+} from "@/features/games/components/LibraryCatalog";
+import { MediaTabs } from "@/features/media/components/MediaShell";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
 import styles from "./page.module.css";
 
@@ -19,7 +23,15 @@ export default function LibraryPage() {
   return (
     <div className={styles.root}>
       <AppTopBar />
-      {mounted ? <LibraryCatalog syncUrl /> : <div className={styles.content} />}
+      <MediaTabs />
+      {mounted ? <LibraryCatalog syncUrl /> : (
+        <div className={styles.content}>
+          <div className={styles.inner}>
+            <div aria-hidden className="h-[9rem]" />
+            <LibraryGridSkeleton />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

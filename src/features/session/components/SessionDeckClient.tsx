@@ -207,7 +207,7 @@ export function SessionDeckClient() {
   const lobbyHref = (() => {
     const active = getActiveSession();
     return active?.code
-      ? `/session/lobby/${encodeURIComponent(active.code)}`
+      ? `/session/lobby/${encodeURIComponent(active.code)}?stay=1`
       : "/session";
   })();
 

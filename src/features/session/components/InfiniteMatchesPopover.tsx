@@ -48,7 +48,11 @@ export function InfiniteMatchesPopover({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSession(null);
+      setGames({});
+      return;
+    }
     const current = readInfiniteSession();
     setSession(current);
     if (!current?.votes.length) {
@@ -148,14 +152,19 @@ export function InfiniteMatchesPopover({
                 >
                   {vote.value === "like" ? "Like" : "Skip"}
                 </span>
-                <span className={styles.gameTitle}>
-                  {game?.title ?? vote.gameId}
-                </span>
+                {game ? (
+                  <span className={styles.gameTitle}>{game.title}</span>
+                ) : (
+                  <span
+                    aria-hidden
+                    className={`${styles.gameTitle} ${styles.titlePlaceholder} sw-shimmer`}
+                  />
+                )}
                 <button
                   type="button"
                   className={styles.requeueBtn}
                   title="Return to swipe list"
-                  aria-label={`Return ${game?.title ?? vote.gameId} to swipe list`}
+                  aria-label={`Return ${game?.title ?? "game"} to swipe list`}
                   onClick={() => handleRequeue(vote.gameId)}
                 >
                   <ChevronLeftIcon className={styles.requeueIcon} aria-hidden />
