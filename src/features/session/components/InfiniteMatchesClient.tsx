@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeckName } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +34,7 @@ import { toast } from "@/shared/ui/toast";
 import styles from "./SessionMatchesClient.module.css";
 
 export function InfiniteMatchesClient() {
+  const t = useT();
   const router = useRouter();
   const { user } = useAuthUser();
   const searchParams = useSearchParams();
@@ -87,10 +90,10 @@ export function InfiniteMatchesClient() {
     try {
       await saveSwipeHistoryEntry(entry.id);
       setEntry({ ...entry, saved: true });
-      setHint("Saved to your swipe history.");
-      toast("Session saved");
+      setHint(t("results.saveHint"));
+      toast(t("results.sessionSaved"));
     } catch (e) {
-      setHint(e instanceof Error ? e.message : "Could not save session.");
+      setHint(e instanceof Error ? e.message : t("results.saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -99,7 +102,7 @@ export function InfiniteMatchesClient() {
   async function handleShare() {
     if (!entry || shareBusy) return;
     if (liked.length === 0) {
-      toast("Like at least one game to share");
+      toast(t("results.shareNeedsLike"));
       return;
     }
     setShareBusy(true);
@@ -114,9 +117,9 @@ export function InfiniteMatchesClient() {
       await navigator.clipboard.writeText(
         buildShareMatchesUrl(window.location.origin, token),
       );
-      toast("Link copied");
+      toast(t("results.linkCopied"));
     } catch {
-      toast("Could not copy link");
+      toast(t("history.copyFailed"));
     } finally {
       setShareBusy(false);
     }
@@ -133,10 +136,10 @@ export function InfiniteMatchesClient() {
     try {
       const deck = await convertSwipeHistoryToDeck(entry.id);
       setEntry({ ...entry, saved: true, deckId: deck.id });
-      toast("Deck created");
+      toast(t("results.deckCreated"));
       router.push(`/decks/${encodeURIComponent(deck.id)}`);
     } catch (e) {
-      setHint(e instanceof Error ? e.message : "Could not create deck.");
+      setHint(e instanceof Error ? e.message : t("results.createDeckFailed"));
     } finally {
       setBusy(false);
     }
@@ -166,10 +169,10 @@ export function InfiniteMatchesClient() {
     return (
       <MatchResultsPageSkeleton
         backHref="/infinite"
-        backLabel="← Infinite"
-        eyebrow="Infinite mode"
-        title="Results"
-        subtitle="Your latest swipe session."
+        backLabel={t("results.backInfinite")}
+        eyebrow={t("history.eyebrowInfinite")}
+        title={t("results.title")}
+        subtitle={t("results.subtitleLatest")}
       />
     );
   }
@@ -185,16 +188,19 @@ export function InfiniteMatchesClient() {
       <div className={styles.scroll}>
         <div className={styles.page}>
           <PageBackLink href={isDeck ? "/decks" : "/infinite"}>
-            {isDeck ? "← Decks" : "← Infinite"}
+            {isDeck ? t("results.backDecks") : t("results.backInfinite")}
           </PageBackLink>
           <div className={styles.headerRow}>
             <div className={styles.headerMain}>
-              <p className={styles.eyebrow}>{isDeck ? "Deck" : "Infinite mode"}</p>
-              <h1 className={styles.title}>Results</h1>
+              <p className={styles.eyebrow}>{isDeck ? t("results.eyebrowDeck") : t("history.eyebrowInfinite")}</p>
+              <h1 className={styles.title}>{t("results.title")}</h1>
               <p className={styles.subtitle}>
                 {entry
-                  ? `${entry.label} · ${entry.votes.length} swipes`
-                  : "Your latest swipe session."}
+                  ? t("results.subtitleRun", {
+                      label: localizeDeckName(t, entry.label),
+                      count: entry.votes.length,
+                    })
+                  : t("results.subtitleLatest")}
               </p>
             </div>
             {entry && !isPreview ? (
@@ -204,7 +210,7 @@ export function InfiniteMatchesClient() {
                   ...(liked.length > 0
                     ? [
                         {
-                          label: busy ? "Creating…" : "Transform to deck",
+                          label: busy ? t("results.creating") : t("results.transform"),
                           onClick: () => void handleConvertToDeck(),
                           disabled: busy,
                         },
@@ -213,7 +219,7 @@ export function InfiniteMatchesClient() {
                   ...(entry.deckId
                     ? [
                         {
-                          label: "Open deck",
+                          label: t("results.openDeck"),
                           href: `/decks/${encodeURIComponent(entry.deckId)}`,
                         },
                       ]
@@ -221,7 +227,7 @@ export function InfiniteMatchesClient() {
                   ...(!entry.saved
                     ? [
                         {
-                          label: "Save session",
+                          label: t("results.saveSession"),
                           onClick: () => void handleSave(),
                           disabled: busy,
                         },
@@ -236,26 +242,28 @@ export function InfiniteMatchesClient() {
 
           {isPreview ? (
             <p className={styles.shareHint}>
-              Preview only in this tab.{" "}
-              <Link href="/login?next=%2Finfinite%2Fhistory">Sign in</Link> to
-              save history and convert to a deck.
+              {t("results.previewOnly")}{" "}
+              <Link href="/login?next=%2Finfinite%2Fhistory">
+                {t("results.signIn")}
+              </Link>{" "}
+              {t("results.previewSuffix")}
             </p>
           ) : null}
 
           {!entry ? (
-            <p className={styles.empty}>No finished session yet. Keep swiping first.</p>
+            <p className={styles.empty}>{t("results.noFinished")}</p>
           ) : null}
 
           {!hasAny && entry ? (
-            <p className={styles.empty}>No swipes recorded in this session.</p>
+            <p className={styles.empty}>{t("results.noSwipes")}</p>
           ) : null}
 
           {liked.length > 0 ? (
             <section className={styles.section}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Liked</h2>
+                <h2 className={styles.sectionTitle}>{t("results.liked")}</h2>
                 <span className={styles.sectionMeta}>
-                  {liked.length} {liked.length === 1 ? "game" : "games"}
+                  {t("results.games", { count: liked.length })}
                 </span>
               </div>
               {renderGameList(liked, "hero")}
@@ -265,9 +273,9 @@ export function InfiniteMatchesClient() {
           {rejected.length > 0 ? (
             <section className={`${styles.section} ${styles.sectionRejected}`}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Rejected</h2>
+                <h2 className={styles.sectionTitle}>{t("results.rejected")}</h2>
                 <span className={styles.sectionMeta}>
-                  {rejected.length} {rejected.length === 1 ? "game" : "games"}
+                  {t("results.games", { count: rejected.length })}
                 </span>
               </div>
               {renderGameList(rejected, "compact", "center")}
@@ -282,7 +290,7 @@ export function InfiniteMatchesClient() {
                 disabled={busy}
                 variant={ButtonVariant.Accent}
               >
-                {busy ? "Creating…" : "Transform to deck"}
+                {busy ? t("results.creating") : t("results.transform")}
               </Button>
             ) : null}
             {entry && !entry.saved && !isPreview ? (
@@ -292,12 +300,12 @@ export function InfiniteMatchesClient() {
                 disabled={busy}
                 variant={ButtonVariant.Soft}
               >
-                Save session
+                {t("results.saveSession")}
               </Button>
             ) : null}
             {user ? (
               <Button href="/history" variant={ButtonVariant.Soft}>
-                Swipe history
+                {t("results.swipeHistory")}
               </Button>
             ) : null}
             <Button
@@ -305,7 +313,7 @@ export function InfiniteMatchesClient() {
               variant={ButtonVariant.Dark}
               onClick={() => router.refresh()}
             >
-              Keep swiping
+              {t("results.keepSwiping")}
             </Button>
           </div>
         </div>

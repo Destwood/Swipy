@@ -1,7 +1,14 @@
 "use client";
 
+import { localizeDeckName } from "@/features/decks/lib/deck-label";
+import { intlLocale, useLocale, useT } from "@/features/i18n";
 import { HistoryRow } from "@/features/session/components/HistoryRow";
-import { groupHistoryByDay, type HistoryListItem } from "@/features/session/lib/history-items";
+import {
+  groupHistoryByDay,
+  historyItemStats,
+  historyItemTags,
+  type HistoryListItem,
+} from "@/features/session/lib/history-items";
 import listStyles from "@/features/session/components/SwipeHistoryClient.module.css";
 
 type Props = {
@@ -21,7 +28,9 @@ export function HistoryGroupedList({
   onDelete,
   onCoopOpen,
 }: Props) {
-  const groups = groupHistoryByDay(items);
+  const t = useT();
+  const { locale } = useLocale();
+  const groups = groupHistoryByDay(items, t, intlLocale(locale));
 
   return (
     <div className={listStyles.dayGroups}>
@@ -32,11 +41,15 @@ export function HistoryGroupedList({
             {group.items.map((item) => (
               <HistoryRow
                 key={item.id}
-                title={item.title}
+                title={
+                  item.title === "Infinite"
+                    ? t("history.infinite")
+                    : localizeDeckName(t, item.title)
+                }
                 covers={item.covers}
-                tags={[...item.tags]}
+                tags={historyItemTags(t, item)}
                 completedAt={item.completedAt}
-                stats={item.stats}
+                stats={historyItemStats(t, item)}
                 openHref={item.href}
                 onOpen={
                   item.kind === "coop" && onCoopOpen

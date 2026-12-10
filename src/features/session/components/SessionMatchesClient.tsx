@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale, useLocale, useT } from "@/features/i18n";
 import { useEffect, useState } from "react";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
 import { MatchResultsPageSkeleton } from "@/features/session/components/skeletons/MatchResultsPageSkeleton";
@@ -37,6 +38,8 @@ import styles from "./SessionMatchesClient.module.css";
 const RESULT_GAME_KEY = "swipy.resultGameId";
 
 export function SessionMatchesClient() {
+  const t = useT();
+  const { locale } = useLocale();
   const [isSolo, setIsSolo] = useState(false);
   const [liked, setLiked] = useState<Game[]>([]);
   const [sections, setSections] = useState<AgreementSection[]>([]);
@@ -52,7 +55,7 @@ export function SessionMatchesClient() {
     async function load() {
       const active = getActiveSession();
       if (!active) {
-        setError("No active session.");
+        setError(t("results.noActiveSession"));
         setReady(true);
         return;
       }
@@ -99,7 +102,7 @@ export function SessionMatchesClient() {
     }
 
     void load().catch((e) => {
-      setError(e instanceof Error ? e.message : "Failed to load matches");
+      setError(e instanceof Error ? e.message : t("results.loadFailed"));
       setReady(true);
     });
   }, []);
@@ -124,10 +127,14 @@ export function SessionMatchesClient() {
       const token = encodeShareMatchesToken(payload);
       const url = buildShareMatchesUrl(window.location.origin, token);
       await navigator.clipboard.writeText(url);
-      toast("Link copied");
-      setShareHint(`Valid until ${formatShareExpiry(payload.exp)}`);
+      toast(t("results.linkCopied"));
+      setShareHint(
+        t("results.validUntil", {
+          date: formatShareExpiry(payload.exp, intlLocale(locale)),
+        }),
+      );
     } catch {
-      setShareHint("Could not copy link. Check clipboard permissions.");
+      setShareHint(t("results.copyLinkFailed"));
     } finally {
       setShareBusy(false);
     }
@@ -144,7 +151,7 @@ export function SessionMatchesClient() {
           variant={ButtonVariant.Soft}
           size={ButtonSize.Sm}
         >
-          Play this
+          {t("results.playThis")}
         </Button>
       );
     }
@@ -155,7 +162,7 @@ export function SessionMatchesClient() {
         variant={ButtonVariant.Soft}
         size={ButtonSize.Sm}
       >
-        Pick
+        {t("results.pick")}
       </Button>
     );
   }
@@ -215,10 +222,10 @@ export function SessionMatchesClient() {
     return (
       <MatchResultsPageSkeleton
         backHref="/session/deck"
-        backLabel="← Deck"
-        eyebrow="Your list"
-        title="Results"
-        subtitle="Games you liked or skipped. Open Steam from the cover or title."
+        backLabel={t("results.backDeck")}
+        eyebrow={t("results.yourList")}
+        title={t("results.title")}
+        subtitle={t("results.subtitleSolo")}
       />
     );
   }
@@ -232,17 +239,17 @@ export function SessionMatchesClient() {
 
       <div className={styles.scroll}>
         <div className={styles.page}>
-          <PageBackLink href="/session/deck">← Deck</PageBackLink>
+          <PageBackLink href="/session/deck">{t("results.backDeck")}</PageBackLink>
           <div className={styles.headerRow}>
             <div className={styles.headerMain}>
               <p className={styles.eyebrow}>
-                {isSolo ? "Your list" : "Shared list"}
+                {isSolo ? t("results.yourList") : t("results.sharedList")}
               </p>
-              <h1 className={styles.title}>{isSolo ? "Results" : "Matches"}</h1>
+              <h1 className={styles.title}>{isSolo ? t("results.title") : t("results.matches")}</h1>
               <p className={styles.subtitle}>
                 {isSolo
-                  ? "Games you liked or skipped. Open Steam from the cover or title."
-                  : "Agreement by how many people liked each game. Open Steam or share the list."}
+                  ? t("results.subtitleSolo")
+                  : t("results.subtitleCoop")}
               </p>
             </div>
             {shareGames.length > 0 ? (
@@ -252,7 +259,7 @@ export function SessionMatchesClient() {
                   ...(topPick
                     ? [
                         {
-                          label: "Continue to result",
+                          label: t("results.continueToResult"),
                           href: "/session/result",
                           onClick: () => pickGame(topPick.id),
                         },
@@ -269,17 +276,17 @@ export function SessionMatchesClient() {
           {!hasAny ? (
             <p className={styles.empty}>
               {isSolo
-                ? "No votes yet. Keep swiping."
-                : "No matches yet. Keep swiping or wait for friends to finish."}
+                ? t("results.noVotesSolo")
+                : t("results.noVotesCoop")}
             </p>
           ) : null}
 
           {isSolo && liked.length > 0 ? (
             <section className={styles.section}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Liked</h2>
+                <h2 className={styles.sectionTitle}>{t("results.liked")}</h2>
                 <span className={styles.sectionMeta}>
-                  {liked.length} {liked.length === 1 ? "game" : "games"}
+                  {t("results.games", { count: liked.length })}
                 </span>
               </div>
               {renderGameList(liked, true, "hero")}
@@ -290,10 +297,9 @@ export function SessionMatchesClient() {
             ? sections.map((section, sectionIndex) => (
                 <section key={section.tier.key} className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <h2 className={styles.sectionTitle}>{section.tier.label}</h2>
+                    <h2 className={styles.sectionTitle}>{t("results.tier", { pct: section.tier.minPct })}</h2>
                     <span className={styles.sectionMeta}>
-                      {section.games.length}{" "}
-                      {section.games.length === 1 ? "game" : "games"}
+                      {t("results.games", { count: section.games.length })}
                     </span>
                   </div>
                   {renderRankedList(
@@ -308,9 +314,9 @@ export function SessionMatchesClient() {
           {rejected.length > 0 ? (
             <section className={`${styles.section} ${styles.sectionRejected}`}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Rejected</h2>
+                <h2 className={styles.sectionTitle}>{t("results.rejected")}</h2>
                 <span className={styles.sectionMeta}>
-                  {rejected.length} {rejected.length === 1 ? "game" : "games"}
+                  {t("results.games", { count: rejected.length })}
                 </span>
               </div>
               {renderGameList(rejected, true, "compact", "center")}
@@ -324,11 +330,11 @@ export function SessionMatchesClient() {
                 onClick={() => pickGame(topPick.id)}
                 variant={ButtonVariant.Accent}
               >
-                Continue to result
+                {t("results.continueToResult")}
               </Button>
             )}
             <Button href="/session/deck" variant={ButtonVariant.Dark}>
-              Keep swiping
+              {t("results.keepSwiping")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import { getSignedInUserId } from "@/features/decks/lib/account-decks";
 import { saveCustomDeck } from "@/features/decks/lib/deck-store";
 import {
@@ -183,7 +184,7 @@ export async function getSwipeHistoryEntry(
 async function requireCloudEntry(id: string): Promise<SwipeHistoryEntry> {
   const entry = await getSwipeHistoryEntry(id);
   if (!entry || entry.preview) {
-    throw new Error("Sign in to save swipe history to your account.");
+    throw new Error(tc("history.errors.signInSave"));
   }
   return entry;
 }
@@ -201,7 +202,7 @@ export async function convertSwipeHistoryToDeck(id: string) {
     .filter((vote) => vote.value === "like")
     .map((vote) => vote.gameId);
   if (likedIds.length === 0) {
-    throw new Error("Like at least one game before creating a deck.");
+    throw new Error(tc("history.errors.likeOne"));
   }
 
   const deck = await saveCustomDeck({

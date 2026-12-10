@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Game } from "@/features/games/data/games";
+import { useT } from "@/features/i18n";
 import { openSteamStore } from "@/features/games/lib/steam";
 import { HoverLift } from "@/shared/ui/HoverLift";
 
@@ -19,6 +20,7 @@ export function SteamGameTile({
   amount = "sm",
   children,
 }: Props) {
+  const t = useT();
   if (!game.steamAppId) {
     return (
       <HoverLift amount={amount} className={className}>
@@ -36,7 +38,7 @@ export function SteamGameTile({
       amount={amount}
       className={className}
       onClick={() => openSteamStore(appId)}
-      aria-label={`Open ${game.title} in Steam`}
+      aria-label={t("game.openGameInSteam", { title: game.title })}
     >
       {children}
     </HoverLift>

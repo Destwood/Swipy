@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useT } from "@/features/i18n";
 import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
 import ArrowRightIcon from "@/assets/icons/arrow-right.svg";
 import CloseIcon from "@/assets/icons/close.svg";
@@ -23,6 +24,7 @@ export function ScreenshotGallery({
   onClose,
   onIndex,
 }: Props) {
+  const t = useT();
   const total = images.length;
   const src = images[index];
 
@@ -62,13 +64,13 @@ export function ScreenshotGallery({
       data-screenshot-gallery=""
       role="dialog"
       aria-modal="true"
-      aria-label={`${title} screenshots`}
+      aria-label={t("swipe.gallery.screenshots", { title })}
       onClick={onClose}
     >
       <button
         type="button"
         className={styles.close}
-        aria-label="Close gallery"
+        aria-label={t("swipe.gallery.close")}
         onClick={onClose}
       >
         <span className={styles.closeFace}>
@@ -80,7 +82,7 @@ export function ScreenshotGallery({
         <button
           type="button"
           className={`${styles.nav} ${styles.prev}`}
-          aria-label="Previous screenshot"
+          aria-label={t("swipe.gallery.previous")}
           onClick={(e) => {
             e.stopPropagation();
             onIndex((index - 1 + total) % total);
@@ -113,7 +115,7 @@ export function ScreenshotGallery({
         <button
           type="button"
           className={`${styles.nav} ${styles.next}`}
-          aria-label="Next screenshot"
+          aria-label={t("swipe.gallery.next")}
           onClick={(e) => {
             e.stopPropagation();
             onIndex((index + 1) % total);

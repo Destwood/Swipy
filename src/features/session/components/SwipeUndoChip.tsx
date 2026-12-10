@@ -1,4 +1,7 @@
+"use client";
+
 import UndoIcon from "@/assets/icons/undo.svg";
+import { useT } from "@/features/i18n";
 import styles from "./SessionDeckClient.module.css";
 
 type Props = {
@@ -7,6 +10,7 @@ type Props = {
 };
 
 export function SwipeUndoChip({ disabled = false, onUndo }: Props) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -15,7 +19,7 @@ export function SwipeUndoChip({ disabled = false, onUndo }: Props) {
       onClick={onUndo}
     >
       <UndoIcon className={styles.chipGlyph} aria-hidden />
-      Previous
+      {t("swipe.previous")}
     </button>
   );
 }

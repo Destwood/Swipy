@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeckName } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import Image from "next/image";
 import {
   useCallback,
@@ -20,6 +22,7 @@ import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 import styles from "./SessionGamesDialog.module.css";
 
 function GameTile({ game, children }: { game: Game; children: ReactNode }) {
+  const t = useT();
   const appId = game.steamAppId;
   if (!appId) return <div className={styles.tile}>{children}</div>;
   return (
@@ -27,7 +30,7 @@ function GameTile({ game, children }: { game: Game; children: ReactNode }) {
       type="button"
       className={styles.tile}
       onClick={() => openSteamStore(appId)}
-      aria-label={`Open ${game.title} in Steam`}
+      aria-label={t("game.openGameInSteam", { title: game.title })}
     >
       {children}
     </button>
@@ -60,6 +63,7 @@ export function SessionGamesDialog({
   started,
   onClose,
 }: Props) {
+  const t = useT();
   const titleId = useId();
   const [ids, setIds] = useState<string[] | null>(null);
   const [games, setGames] = useState<Game[]>([]);
@@ -164,28 +168,30 @@ export function SessionGamesDialog({
       >
         <div className={styles.header}>
           <h2 id={titleId} className={styles.title}>
-            {deckName}
+            {localizeDeckName(t, deckName)}
           </h2>
           <p className={styles.subtitle}>
-            {ids ? `${ids.length} games the host picked` : "Host's games"}
+            {ids
+              ? t("lobby.games.picked", { count: ids.length })
+              : t("lobby.games.hostGames")}
           </p>
         </div>
 
         {started ? (
           <p className={styles.notice} role="status">
-            The session has started. You will jump in when you close this.
+            {t("lobby.games.started")}
           </p>
         ) : null}
 
         <div ref={scrollRef} className={styles.scroll}>
           {failed ? (
-            <p className={styles.state}>Could not load the games.</p>
+            <p className={styles.state}>{t("lobby.games.loadFailed")}</p>
           ) : ids === null ? (
-            <ul className={styles.grid} aria-busy="true" aria-label="Loading games">
+            <ul className={styles.grid} aria-busy="true" aria-label={t("catalog.loadingGames")}>
               <SkeletonTiles count={10} />
             </ul>
           ) : ids.length === 0 ? (
-            <p className={styles.state}>No games in this deck.</p>
+            <p className={styles.state}>{t("lobby.games.empty")}</p>
           ) : (
             <ul className={styles.grid}>
               {games.map((game) => (
@@ -228,7 +234,7 @@ export function SessionGamesDialog({
             size={ButtonSize.Sm}
             className={styles.footerButton}
           >
-            {started ? "Join the session" : "Close"}
+            {started ? t("lobby.games.joinSession") : t("common.close")}
           </Button>
         </div>
       </div>

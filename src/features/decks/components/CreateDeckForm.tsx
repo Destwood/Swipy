@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/features/i18n";
 import { LibraryCard } from "@/app/library/LibraryCard";
 import { LibraryCatalog } from "@/features/games/components/LibraryCatalog";
 import type { Game } from "@/features/games/data/games";
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function CreateDeckForm({ deckId }: Props) {
+  const t = useT();
   const router = useRouter();
   const isEdit = Boolean(deckId);
   const [name, setName] = useState("");
@@ -41,7 +43,7 @@ export function CreateDeckForm({ deckId }: Props) {
       const deck = await getDeckById(deckId);
       if (cancelled) return;
       if (!deck) {
-        setError("Deck not found.");
+        setError(t("decks.form.notFound"));
         setReady(true);
         return;
       }
@@ -81,11 +83,11 @@ export function CreateDeckForm({ deckId }: Props) {
     setError(null);
 
     if (!name.trim()) {
-      setError("Give the deck a name.");
+      setError(t("decks.form.needName"));
       return;
     }
     if (selected.length < 2) {
-      setError("Pick at least 2 games.");
+      setError(t("decks.form.needGames"));
       return;
     }
 
@@ -103,14 +105,14 @@ export function CreateDeckForm({ deckId }: Props) {
       });
       router.push(`/decks?created=${deck.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the deck.");
+      setError(err instanceof Error ? err.message : t("decks.form.saveFailed"));
     }
   }
 
   const selectedCount = selected.length;
 
   if (!ready) {
-    return <p className={styles.apiHint}>Loading deck…</p>;
+    return <p className={styles.apiHint}>{t("decks.form.loading")}</p>;
   }
 
   return (
@@ -119,29 +121,29 @@ export function CreateDeckForm({ deckId }: Props) {
         <div className={styles.toolbar}>
           <div className={styles.toolbarLeft}>
             <Link href="/decks" className={styles.backLink}>
-              ← Decks
+              {t("decks.backToDecks")}
             </Link>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Deck name"
+              placeholder={t("decks.form.namePlaceholder")}
               className={styles.nameInput}
-              aria-label="Deck name"
+              aria-label={t("decks.form.namePlaceholder")}
             />
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Description (optional)"
+              placeholder={t("decks.form.descPlaceholder")}
               className={styles.descInput}
-              aria-label="Description"
+              aria-label={t("decks.form.descLabel")}
             />
           </div>
           <div className={styles.toolbarRight}>
             <span className={styles.selectedCount}>
-              {selectedCount} selected
+              {t("decks.form.selected", { count: selectedCount })}
             </span>
             <Button type="submit" variant={ButtonVariant.Accent} size={ButtonSize.Sm}>
-              {isEdit ? "Save changes" : "Save deck"}
+              {isEdit ? t("decks.form.saveChanges") : t("decks.form.saveDeck")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import type { SwipeRunMode, SwipeVote } from "@/features/session/lib/swipe-run";
 import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 import { getSignedInUserId } from "@/features/decks/lib/account-decks";
@@ -35,7 +36,7 @@ export async function insertCloudSwipeHistory(input: {
   saved?: boolean;
 }): Promise<CloudSwipeHistoryEntry> {
   const userId = await getSignedInUserId();
-  if (!userId) throw new Error("Sign in to sync swipe history.");
+  if (!userId) throw new Error(tc("history.errors.signInSync"));
 
   const supabase = createBrowserSupabaseClient();
   const { data, error } = await supabase
@@ -49,7 +50,7 @@ export async function insertCloudSwipeHistory(input: {
     .select("id, mode, label, saved, deck_id, created_at")
     .single();
   if (error || !data) {
-    throw new Error(error?.message ?? "Failed to save swipe history.");
+    throw new Error(error?.message ?? tc("history.errors.saveFailed"));
   }
 
   await replaceHistoryVotes(data.id, input.votes);

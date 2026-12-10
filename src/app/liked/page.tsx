@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createBrowserSupabaseClient } from "@/shared/supabase/client";
@@ -20,6 +21,7 @@ import { PageBackLink } from "@/shared/ui/PageBackLink";
 import styles from "./page.module.css";
 
 export default function LikedPage() {
+  const t = useT();
   const [games, setGames] = useState<Game[]>([]);
   const [ready, setReady] = useState(false);
   const ignore = useIgnoreList();
@@ -70,28 +72,28 @@ export default function LikedPage() {
 
       <div className={styles.content}>
         <div className={styles.inner}>
-          <PageBackLink href="/">← Home</PageBackLink>
+          <PageBackLink href="/">{t("liked.backHome")}</PageBackLink>
           <div className={styles.header}>
-            <h1 className={styles.title}>Favorites</h1>
+            <h1 className={styles.title}>{t("liked.title")}</h1>
             <span className={styles.count}>
-              {games.length} {games.length === 1 ? "game" : "games"}
+              {t("results.games", { count: games.length })}
             </span>
           </div>
 
           {(!ready || !ignore.ready) && games.length === 0 ? (
-            <ul className={styles.list} aria-busy="true" aria-label="Loading favorites">
+            <ul className={styles.list} aria-busy="true" aria-label={t("liked.loading")}>
               {Array.from({ length: 6 }, (_, i) => (
                 <GameListRowSkeleton key={`sk-${i}`} showAction />
               ))}
             </ul>
           ) : games.length === 0 ? (
             <div className={styles.empty}>
-              <p className={styles.emptyTitle}>No favorites yet</p>
+              <p className={styles.emptyTitle}>{t("liked.emptyTitle")}</p>
               <p className={styles.emptyText}>
-                Star games while browsing or after a session to keep them here.
+                {t("liked.emptyText")}
               </p>
               <Link href="/library" className={styles.emptyLink}>
-                Browse games
+                {t("liked.browse")}
               </Link>
             </div>
           ) : (

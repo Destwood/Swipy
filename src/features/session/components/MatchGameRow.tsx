@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { GameFavoriteButton } from "@/features/games/components/GameFavoriteButton";
@@ -31,6 +32,7 @@ export function MatchGameRow({
   variant = "compact",
   priceAlign = "foot",
 }: Props) {
+  const t = useT();
   const steamHref = game.steamAppId ? steamStoreUrl(game.steamAppId) : null;
 
   function openSteam() {
@@ -64,7 +66,7 @@ export function MatchGameRow({
       <div className={styles.thumbnail}>
         <Image
           src={game.image}
-          alt={`${game.title} cover`}
+          alt={t("game.coverAlt", { title: game.title })}
           fill
           className={styles.cover}
           sizes="72px"

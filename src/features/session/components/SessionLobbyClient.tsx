@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeck } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
@@ -68,6 +70,7 @@ function resolveActiveForCode(
 }
 
 export function SessionLobbyClient({ code: rawCode }: Props) {
+  const t = useT();
   const router = useRouter();
   const code = normalizeCode(rawCode);
   const [deckLabel, setDeckLabel] = useState("…");
@@ -84,12 +87,12 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
   const navigatedToDeck = useRef(false);
   const autoJoinStarted = useRef(false);
   const { displayName, setDisplayName, ready: nameReady, askForName, isLoggedIn } =
-    useSessionDisplayName("Guest");
+    useSessionDisplayName(t("lobby.guest"));
 
   const reloadLobby = useCallback(async () => {
     const session = await fetchSessionByCode(code);
     if (!session) {
-      setError("Lobby not found. Check the link or code.");
+      setError(t("lobby.errors.lobbyNotFound"));
       setNeedsJoin(false);
       setLoading(false);
       return;
@@ -106,7 +109,10 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
       const deck = await getDeckById(session.deck_id);
       setDeckLabel(
         deck
-          ? `${deck.name} · ${deck.gameIds.length} games`
+          ? t("lobby.deckWithCount", {
+              name: localizeDeck(t, deck).name,
+              count: deck.gameIds.length,
+            })
           : session.deck_name || session.deck_id,
       );
       setLoading(false);
@@ -125,10 +131,17 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
     ]);
 
     const deck = await getDeckById(freshSession.deck_id);
-    setDeckName(deck?.name ?? (freshSession.deck_name || "Deck"));
+    setDeckName(
+      deck
+        ? localizeDeck(t, deck).name
+        : freshSession.deck_name || t("swipe.deckFallback"),
+    );
     setDeckLabel(
       deck
-        ? `${deck.name} · ${deck.gameIds.length} games`
+        ? t("lobby.deckWithCount", {
+            name: localizeDeck(t, deck).name,
+            count: deck.gameIds.length,
+          })
         : freshSession.deck_name || freshSession.deck_id,
     );
     setMembers(dbMembers.map(toUiMember));
@@ -156,7 +169,7 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
 
     void reloadLobby().catch((e) => {
       if (!cancelled) {
-        setError(e instanceof Error ? e.message : "Failed to load lobby");
+        setError(e instanceof Error ? e.message : t("lobby.errors.loadLobby"));
         setLoading(false);
       }
     });
@@ -194,7 +207,7 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
       await reloadLobby();
     } catch (e) {
       autoJoinStarted.current = false;
-      setError(e instanceof Error ? e.message : "Failed to join");
+      setError(e instanceof Error ? e.message : t("lobby.errors.join"));
     } finally {
       setBusy(false);
     }
@@ -223,7 +236,7 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
       await startSessionSwiping(active.sessionId);
       router.push("/session/deck");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to start");
+      setError(e instanceof Error ? e.message : t("lobby.errors.start"));
       setBusy(false);
     }
   }
@@ -239,29 +252,29 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
 
       <div className={styles.content}>
         <div className={styles.inner}>
-          <PageBackLink href="/session">← Session</PageBackLink>
+          <PageBackLink href="/session">{t("lobby.backToSession")}</PageBackLink>
           <div className={styles.header}>
             <div>
-              <p className={styles.eyebrow}>Lobby</p>
+              <p className={styles.eyebrow}>{t("lobby.eyebrow")}</p>
               <h1 className={styles.title}>
-                {needsJoin ? "Join this lobby" : "Friends in this session"}
+                {needsJoin ? t("lobby.joinThis") : t("lobby.friendsInSession")}
               </h1>
               <p className={styles.deckLabel}>
-                Deck: <span className={styles.deckName}>{deckLabel}</span>
+                {t("lobby.deckLabel")} <span className={styles.deckName}>{deckLabel}</span>
                 {!needsJoin && !loading ? (
                   <button
                     type="button"
                     className={styles.viewGames}
                     onClick={() => setGamesOpen(true)}
                   >
-                    View games
+                    {t("lobby.viewGames")}
                   </button>
                 ) : null}
               </p>
             </div>
             {!needsJoin ? (
               <span className={styles.readyCount}>
-                {readyCount}/{members.length} ready
+                {t("lobby.ready", { ready: readyCount, total: members.length })}
               </span>
             ) : null}
           </div>
@@ -269,17 +282,16 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
           {error && <p className={styles.error}>{error}</p>}
 
           {loading ? (
-            <p className={styles.waitingText}>Loading lobby…</p>
+            <p className={styles.waitingText}>{t("lobby.loadingLobby")}</p>
           ) : needsJoin ? (
             <div className={styles.actions}>
               {sessionStatus === "swiping" ? (
                 <p className={styles.waitingText}>
-                  This session already started. You can still join and swipe at
-                  your own pace.
+                  {t("lobby.alreadyStarted")}
                 </p>
               ) : null}
               {autoJoining ? (
-                <p className={styles.waitingText}>Joining lobby…</p>
+                <p className={styles.waitingText}>{t("lobby.joiningLobby")}</p>
               ) : null}
               {needsJoin && !askForName && error && !busy ? (
                 <Button
@@ -287,13 +299,13 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
                   onClick={() => void onJoin()}
                   variant={ButtonVariant.Accent}
                 >
-                  Try again
+                  {t("common.retry")}
                 </Button>
               ) : null}
               {joiningAsGuest ? (
                 <>
                   <label className={styles.joinField}>
-                    <span className={styles.joinLabel}>Your name</span>
+                    <span className={styles.joinLabel}>{t("lobby.yourName")}</span>
                     <input
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
@@ -307,7 +319,7 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
                     disabled={busy || !nameReady}
                     variant={ButtonVariant.Accent}
                   >
-                    {busy ? "Joining…" : "Join lobby"}
+                    {busy ? t("lobby.joining") : t("lobby.joinLobby")}
                   </Button>
                 </>
               ) : null}
@@ -321,18 +333,18 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
                   ))}
                 </ul>
 
-                <section className={styles.invite} aria-label="Invite">
+                <section className={styles.invite} aria-label={t("lobby.invite")}>
                   <div className={styles.inviteCopy}>
-                    <p className={styles.inviteTitle}>Invite friends</p>
+                    <p className={styles.inviteTitle}>{t("lobby.inviteTitle")}</p>
                     <p className={styles.inviteText}>
-                      Share the code or link while everyone joins.
+                      {t("lobby.inviteText")}
                     </p>
                   </div>
                   <SessionCodeCopy
                     code={code}
                     copyValue={inviteUrl}
-                    label="Session code"
-                    hint="Click to copy lobby link"
+                    label={t("lobby.sessionCode")}
+                    hint={t("lobby.copyLobbyLink")}
                     align="start"
                     className={styles.inviteCode}
                   />
@@ -347,13 +359,13 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
                     disabled={busy || members.length === 0}
                     variant={ButtonVariant.Accent}
                   >
-                    {busy ? "Starting…" : "Start session swipe"}
+                    {busy ? t("lobby.starting") : t("lobby.start")}
                   </Button>
                 ) : (
                   <p className={styles.waitingText}>
                     {sessionStatus === "swiping"
-                      ? "Session started"
-                      : "Waiting for host to start…"}
+                      ? t("lobby.sessionStarted")
+                      : t("lobby.waitingHost")}
                   </p>
                 )}
               </div>

@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import { saveCustomDeck } from "@/features/decks/lib/deck-store";
 import { buildLobbyInviteUrl } from "@/features/session/lib/session-invite";
 import { buildResultsDeckNameFromHistory } from "@/features/session/lib/swipe-run";
@@ -28,7 +29,7 @@ export async function convertCoopSessionToDeck(input: {
         ];
 
   if (gameIds.length === 0) {
-    throw new Error("Like at least one game before creating a deck.");
+    throw new Error(tc("history.errors.likeOne"));
   }
 
   return saveCustomDeck({

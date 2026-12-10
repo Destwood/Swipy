@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useT } from "@/features/i18n";
 import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 import styles from "./ConfirmDialog.module.css";
 
@@ -20,12 +21,13 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
 }: Props) {
+  const t = useT();
   const titleId = useId();
   const descId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +81,7 @@ export function ConfirmDialog({
             variant={ButtonVariant.Dark}
             size={ButtonSize.Sm}
           >
-            {cancelLabel}
+            {cancelLabel ?? t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -87,7 +89,7 @@ export function ConfirmDialog({
             variant={danger ? ButtonVariant.Danger : ButtonVariant.Accent}
             size={ButtonSize.Sm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("common.confirm")}
           </Button>
         </div>
       </div>

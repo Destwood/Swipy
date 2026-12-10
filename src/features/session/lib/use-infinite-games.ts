@@ -1,5 +1,6 @@
 "use client";
 
+import { tc } from "@/features/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Game } from "@/features/games/data/games";
 import {
@@ -184,7 +185,7 @@ export function useInfiniteGames(bannedIds: string[]) {
         });
         const data = (await res.json()) as CatalogResponse;
         if (!res.ok) {
-          setError(data.error ?? "Could not load games");
+          setError(data.error ?? tc("catalog.loadFailed"));
           setRawGames([]);
           setHasMore(false);
           return;
@@ -200,7 +201,7 @@ export function useInfiniteGames(bannedIds: string[]) {
         });
       } catch {
         if (controller.signal.aborted) return;
-        setError("Network error — could not load games");
+        setError(tc("catalog.networkError"));
         setRawGames([]);
         setHasMore(false);
       } finally {
@@ -249,7 +250,7 @@ export function useInfiniteGames(bannedIds: string[]) {
           );
           for (const { pageNumber, ok, data } of responses) {
             if (!ok) {
-              setError(data.error ?? "Could not load more games");
+              setError(data.error ?? tc("catalog.loadMoreFailed"));
               setHasMore(false);
               return;
             }
@@ -281,7 +282,7 @@ export function useInfiniteGames(bannedIds: string[]) {
           }
         }
       } catch {
-        setError("Network error — could not load more games");
+        setError(tc("catalog.networkMoreError"));
       } finally {
         loadingMoreRef.current = false;
         setLoadingMore(false);

@@ -17,27 +17,29 @@ import {
   yearRangeLabel,
   type CatalogFilterState,
 } from "@/features/games/lib/catalog-filters";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
+import { useT, type MessageKey, type Translate } from "@/features/i18n";
 import { FilterChip } from "@/shared/ui/FilterChip";
 import type { SteamLibraryMode } from "@/features/steam/lib/library-filter";
 import { useSteamConnection } from "@/features/steam/lib/use-steam";
 import { RangeSlider } from "./RangeSlider";
 import styles from "./LibraryFilters.module.css";
 
-type Segment = { value: string; label: string };
+type Segment = { value: string; labelKey: MessageKey };
 
-const PLATFORM_SEGMENTS: Segment[] = [
-  { value: "All", label: "Any" },
+const PLATFORM_SEGMENTS: (Segment | { value: string; text: string })[] = [
+  { value: "All", labelKey: "catalog.any" },
   ...CATALOG_FILTER_OPTIONS.platforms.map((p) => ({
     value: p,
-    label: p === "PlayStation" ? "PS" : p,
+    text: p === "PlayStation" ? "PS" : p,
   })),
 ];
 
 const MODE_SEGMENTS: Segment[] = [
-  { value: "All", label: "Any" },
+  { value: "All", labelKey: "catalog.any" },
   ...CATALOG_FILTER_OPTIONS.modes
     .filter((m) => m.value !== "Co-op")
-    .map((m) => ({ value: m.value, label: m.label })),
+    .map((m) => ({ value: m.value, labelKey: m.labelKey })),
 ];
 
 const REVIEW_SEGMENTS: Segment[] = [...CATALOG_FILTER_OPTIONS.reviews];
@@ -45,6 +47,12 @@ const ERA_SEGMENTS: Segment[] = [...CATALOG_FILTER_OPTIONS.eras];
 const MULTI_OPTIONS: readonly Segment[] = CATALOG_FILTER_OPTIONS.multi;
 const VIBE_OPTIONS: readonly Segment[] = CATALOG_FILTER_OPTIONS.vibes;
 const GENRE_OPTIONS: readonly string[] = CATALOG_FILTER_OPTIONS.genres;
+
+type SegmentOption = Segment | { value: string; text: string };
+
+function segmentText(t: Translate, option: SegmentOption): string {
+  return "text" in option ? option.text : t(option.labelKey);
+}
 
 function toggleValue(current: string, next: string): string {
   return current === next ? "All" : next;
@@ -56,17 +64,21 @@ function toggleIn(list: readonly string[], value: string): string[] {
     : [...list, value];
 }
 
-function optionLabel(options: readonly Segment[], value: string): string {
-  return options.find((o) => o.value === value)?.label ?? value;
+function optionLabel(
+  t: Translate,
+  options: readonly Segment[],
+  value: string,
+): string {
+  const found = options.find((o) => o.value === value);
+  return found ? t(found.labelKey) : value;
 }
 
-function modeLabel(value: string): string {
-  return CATALOG_FILTER_OPTIONS.modes.find((m) => m.value === value)?.label ?? value;
+function modeLabel(t: Translate, value: string): string {
+  return optionLabel(t, CATALOG_FILTER_OPTIONS.modes, value);
 }
 
-function playersLabel(value: string): string {
-  const label = CATALOG_FILTER_OPTIONS.players.find((p) => p.value === value)?.label;
-  return label ?? value;
+function playersLabel(t: Translate, value: string): string {
+  return optionLabel(t, CATALOG_FILTER_OPTIONS.players, value);
 }
 
 export function activeFilterCount(filters: CatalogFilterState): number {
@@ -91,6 +103,7 @@ export function activeFilterCount(filters: CatalogFilterState): number {
 export type ActiveChip = { key: string; label: string; onRemove?: () => void };
 
 export function buildActiveChips(
+  t: Translate,
   filters: CatalogFilterState,
   onChange: (next: CatalogFilterState) => void,
 ): ActiveChip[] {
@@ -100,42 +113,45 @@ export function buildActiveChips(
   } else {
     chips.push({
       key: "platform",
-      label: filters.platform === "All" ? "All platforms" : filters.platform,
+      label:
+        filters.platform === "All"
+          ? t("catalog.chips.allPlatforms")
+          : filters.platform,
       onRemove: () => onChange({ ...filters, platform: DEFAULT_PLATFORM }),
     });
   }
   if (filters.mode !== "All") {
     chips.push({
       key: "mode",
-      label: modeLabel(filters.mode),
+      label: modeLabel(t, filters.mode),
       onRemove: () => onChange({ ...filters, mode: "All", players: "All" }),
     });
   }
   if (filters.players !== "All") {
     chips.push({
       key: "players",
-      label: playersLabel(filters.players),
+      label: playersLabel(t, filters.players),
       onRemove: () => onChange({ ...filters, players: "All" }),
     });
   }
   for (const key of filters.multi) {
     chips.push({
       key: `multi-${key}`,
-      label: optionLabel(MULTI_OPTIONS, key),
+      label: optionLabel(t, MULTI_OPTIONS, key),
       onRemove: () => onChange({ ...filters, multi: toggleIn(filters.multi, key) }),
     });
   }
   for (const key of filters.vibe) {
     chips.push({
       key: `vibe-${key}`,
-      label: optionLabel(VIBE_OPTIONS, key),
+      label: optionLabel(t, VIBE_OPTIONS, key),
       onRemove: () => onChange({ ...filters, vibe: toggleIn(filters.vibe, key) }),
     });
   }
   if (isPriceRangeActive(filters)) {
     chips.push({
       key: "price",
-      label: priceRangeLabel(filters.priceMin, filters.priceMax),
+      label: priceRangeLabel(t, filters.priceMin, filters.priceMax),
       onRemove: () =>
         onChange({ ...filters, priceMin: PRICE_MIN, priceMax: PRICE_MAX }),
     });
@@ -143,14 +159,14 @@ export function buildActiveChips(
   if (filters.onSale) {
     chips.push({
       key: "sale",
-      label: "On sale",
+      label: t("catalog.chips.onSale"),
       onRemove: () => onChange({ ...filters, onSale: false }),
     });
   }
   if (filters.reviews !== "any") {
     chips.push({
       key: "reviews",
-      label: optionLabel(REVIEW_SEGMENTS, filters.reviews),
+      label: optionLabel(t, REVIEW_SEGMENTS, filters.reviews),
       onRemove: () => onChange({ ...filters, reviews: "any" }),
     });
   }
@@ -160,7 +176,7 @@ export function buildActiveChips(
       label:
         filters.era === "range"
           ? yearRangeLabel(filters.yearMin, filters.yearMax)
-          : optionLabel(ERA_SEGMENTS, filters.era),
+          : optionLabel(t, ERA_SEGMENTS, filters.era),
       onRemove: () =>
         onChange({ ...filters, era: "any", yearMin: YEAR_MIN, yearMax: YEAR_MAX }),
     });
@@ -168,21 +184,21 @@ export function buildActiveChips(
   if (filters.deck) {
     chips.push({
       key: "deck",
-      label: "Steam Deck",
+      label: t("catalog.chips.steamDeck"),
       onRemove: () => onChange({ ...filters, deck: false }),
     });
   }
   if (filters.genre !== "All") {
     chips.push({
       key: "genre",
-      label: filters.genre,
+      label: genreDisplayLabel(t, filters.genre),
       onRemove: () => onChange({ ...filters, genre: "All" }),
     });
   }
   if (filters.crossplayOnly) {
     chips.push({
       key: "crossplay",
-      label: "Crossplay",
+      label: t("catalog.chips.crossplay"),
       onRemove: () => onChange({ ...filters, crossplayOnly: false }),
     });
   }
@@ -230,9 +246,10 @@ function Segmented({
 }: {
   label: string;
   value: string;
-  options: Segment[];
+  options: SegmentOption[];
   onChange: (next: string) => void;
 }) {
+  const t = useT();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const hasSelected = options.some((o) => o.value === value);
 
@@ -277,7 +294,7 @@ function Segmented({
             className={`${styles.segment} ${selected ? styles.segmentActive : ""}`}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {segmentText(t, option)}
           </button>
         );
       })}
@@ -322,6 +339,7 @@ export function FiltersPanel({
   onClose,
   doneLabel,
 }: PanelProps) {
+  const t = useT();
   const steam = useSteamConnection();
   const steamOnly = filters.platform === DEFAULT_PLATFORM;
   const dirty = catalogFiltersActive(filters);
@@ -329,7 +347,7 @@ export function FiltersPanel({
   return (
     <div className={styles.panel}>
       <div className={styles.header}>
-        <span className={styles.title}>Filters</span>
+        <span className={styles.title}>{t("catalog.panel.title")}</span>
         <div className={styles.headerActions}>
           {dirty ? (
             <button
@@ -337,7 +355,7 @@ export function FiltersPanel({
               className={styles.textButton}
               onClick={() => onFiltersChange(EMPTY_CATALOG_FILTERS)}
             >
-              Reset
+              {t("catalog.panel.reset")}
             </button>
           ) : null}
           {canPin ? (
@@ -348,14 +366,14 @@ export function FiltersPanel({
               onClick={onTogglePin}
             >
               <PinIcon />
-              {docked ? "Unpin" : "Pin"}
+              {docked ? t("catalog.panel.unpin") : t("catalog.panel.pin")}
             </button>
           ) : null}
           {onClose ? (
             <button
               type="button"
               className={styles.closeButton}
-              aria-label="Close filters"
+              aria-label={t("catalog.panel.close")}
               onClick={onClose}
             >
               <CloseIcon className={styles.closeIcon} aria-hidden />
@@ -368,21 +386,27 @@ export function FiltersPanel({
 
         {steam.ready && steam.link ? (
           <label className={styles.section}>
-            <span className={styles.sectionLabel}>Steam library</span>
+            <span className={styles.sectionLabel}>{t("catalog.panel.steamLibrary")}</span>
             <select
               className={styles.steamSelect}
               value={steam.mode}
               onChange={(event) => steam.setMode(event.target.value as SteamLibraryMode)}
             >
-              <option value="all">All games</option>
-              <option value="hide-owned">Hide games I own</option>
-              <option value="only-owned">Only games I own</option>
-              <option value="only-wishlist">Only my wishlist</option>
+              <option value="all">{t("catalog.panel.steamAll")}</option>
+              <option value="hide-owned">
+                {t("account.integrations.modeHideOwned")}
+              </option>
+              <option value="only-owned">
+                {t("account.integrations.modeOnlyOwned")}
+              </option>
+              <option value="only-wishlist">
+                {t("account.integrations.modeOnlyWishlist")}
+              </option>
             </select>
           </label>
         ) : null}
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Genre</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.genre")}</span>
           <div className={styles.chips}>
             {GENRE_OPTIONS.map((genre) => (
               <FilterChip
@@ -395,16 +419,16 @@ export function FiltersPanel({
                   })
                 }
               >
-                {genre}
+                {genreDisplayLabel(t, genre)}
               </FilterChip>
             ))}
           </div>
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Play</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.play")}</span>
           <Segmented
-            label="Play mode"
+            label={t("catalog.panel.playMode")}
             value={filters.mode === "Co-op" ? "All" : filters.mode}
             options={MODE_SEGMENTS}
             onChange={(mode) =>
@@ -429,7 +453,7 @@ export function FiltersPanel({
                     })
                   }
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </FilterChip>
               ))}
             </div>
@@ -437,7 +461,7 @@ export function FiltersPanel({
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Mood</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.mood")}</span>
           <div className={styles.chips}>
             {VIBE_OPTIONS.map((option) => (
               <FilterChip
@@ -450,7 +474,7 @@ export function FiltersPanel({
                   })
                 }
               >
-                {option.label}
+                {t(option.labelKey)}
               </FilterChip>
             ))}
           </div>
@@ -458,9 +482,9 @@ export function FiltersPanel({
 
         <div className={styles.section}>
           <RangeSlider
-            label="Price"
-            title="Price"
-            format={priceRangeLabel}
+            label={t("catalog.panel.price")}
+            title={t("catalog.panel.price")}
+            format={(low, high) => priceRangeLabel(t, low, high)}
             min={PRICE_MIN}
             max={PRICE_MAX}
             step={PRICE_STEP}
@@ -471,17 +495,17 @@ export function FiltersPanel({
             }
           />
           <SwitchRow
-            title="On sale"
-            hint="Games with a current discount"
+            title={t("catalog.panel.onSale")}
+            hint={t("catalog.panel.onSaleHint")}
             checked={filters.onSale}
             onToggle={() => onFiltersChange({ ...filters, onSale: !filters.onSale })}
           />
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Reviews</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.reviews")}</span>
           <Segmented
-            label="Review score"
+            label={t("catalog.panel.reviewScore")}
             value={filters.reviews}
             options={REVIEW_SEGMENTS}
             onChange={(reviews) => onFiltersChange({ ...filters, reviews })}
@@ -489,9 +513,9 @@ export function FiltersPanel({
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Released</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.released")}</span>
           <Segmented
-            label="Release period"
+            label={t("catalog.panel.releasePeriod")}
             value={filters.era === "range" ? "" : filters.era}
             options={ERA_SEGMENTS}
             onChange={(era) =>
@@ -504,10 +528,10 @@ export function FiltersPanel({
             }
           />
           <RangeSlider
-            label="Release year"
+            label={t("catalog.panel.releaseYear")}
             format={(low, high) =>
               filters.era === "month" || filters.era === "upcoming"
-                ? optionLabel(ERA_SEGMENTS, filters.era)
+                ? optionLabel(t, ERA_SEGMENTS, filters.era)
                 : yearRangeLabel(low, high)
             }
             min={YEAR_MIN}
@@ -528,30 +552,30 @@ export function FiltersPanel({
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>Platform</span>
+          <span className={styles.sectionLabel}>{t("catalog.panel.platform")}</span>
           <Segmented
-            label="Platform"
+            label={t("catalog.panel.platform")}
             value={filters.platform}
             options={PLATFORM_SEGMENTS}
             onChange={(platform) => onFiltersChange({ ...filters, platform })}
           />
           {!steamOnly ? (
             <p className={styles.platformNote}>
-              Price, reviews, release, mood and Steam Deck filters apply to PC only.
+              {t("catalog.panel.platformNote")}
             </p>
           ) : null}
         </div>
 
         <SwitchRow
-          title="Steam Deck friendly"
-          hint="Verified or playable on Steam Deck"
+          title={t("catalog.panel.steamDeck")}
+          hint={t("catalog.panel.steamDeckHint")}
           checked={filters.deck}
           onToggle={() => onFiltersChange({ ...filters, deck: !filters.deck })}
         />
 
         <SwitchRow
-          title="Crossplay only"
-          hint="Games you can play across platforms"
+          title={t("catalog.panel.crossplay")}
+          hint={t("catalog.panel.crossplayHint")}
           checked={filters.crossplayOnly}
           onToggle={() =>
             onFiltersChange({ ...filters, crossplayOnly: !filters.crossplayOnly })

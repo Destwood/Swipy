@@ -1,3 +1,4 @@
+import { useT } from "@/features/i18n";
 import HeartIcon from "@/assets/icons/heart.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import styles from "./ActionButton.module.css";
@@ -15,6 +16,7 @@ export function ActionButton({
   active = false,
   onClick,
 }: Props) {
+  const t = useT();
   const isLike = type === "like";
 
   if (muted) {
@@ -24,7 +26,7 @@ export function ActionButton({
   return (
     <button
       type="button"
-      aria-label={isLike ? "Like" : "Dislike"}
+      aria-label={isLike ? t("common.like") : t("common.dislike")}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -47,7 +49,7 @@ export function ActionButton({
           className={`${styles.label} ${isLike ? styles.labelLike : styles.labelSkip}`}
           aria-hidden
         >
-          {isLike ? "Like" : "Skip"}
+          {isLike ? t("common.like") : t("common.skip")}
         </span>
       </span>
     </button>

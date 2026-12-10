@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import CopyIcon from "@/assets/icons/copy.svg";
 import { toast } from "@/shared/ui/toast";
 import styles from "./SessionCodeCopy.module.css";
@@ -17,18 +18,19 @@ type Props = {
 export function SessionCodeCopy({
   code,
   copyValue,
-  label = "Session code",
+  label,
   hint,
   align = "center",
   className,
 }: Props) {
+  const t = useT();
   async function copy() {
     const value = copyValue?.trim() || code;
     try {
       await navigator.clipboard.writeText(value);
-      toast("Copied");
+      toast(t("lobby.copied"));
     } catch {
-      toast("Could not copy");
+      toast(t("lobby.copyFailed"));
     }
   }
 
@@ -36,12 +38,14 @@ export function SessionCodeCopy({
     <div
       className={`${styles.root} ${align === "start" ? styles.alignStart : ""} ${className ?? ""}`}
     >
-      {label ? <span className={styles.label}>{label}</span> : null}
+      {label === "" ? null : (
+        <span className={styles.label}>{label ?? t("lobby.sessionCode")}</span>
+      )}
       <button
         type="button"
         className={styles.well}
         onClick={() => void copy()}
-        aria-label={`Copy session code ${code}`}
+        aria-label={t("lobby.copyCodeAria", { code })}
       >
         <span className={styles.copyAffordance} aria-hidden>
           <CopyIcon className={styles.copyIcon} />

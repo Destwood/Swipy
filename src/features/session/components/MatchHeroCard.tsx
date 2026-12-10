@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import Image from "next/image";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import SteamDbIcon from "@/assets/icons/steamdb-light.svg";
@@ -35,6 +36,7 @@ function realDescription(text: string) {
 }
 
 export function MatchHeroCard({ game, rank, voteMeta }: Props) {
+  const t = useT();
   const [steam, setSteam] = useState<SteamMedia | null>(null);
   const [steamReady, setSteamReady] = useState(!game.steamAppId);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
@@ -108,7 +110,7 @@ export function MatchHeroCard({ game, rank, voteMeta }: Props) {
   const byline = [
     studio,
     game.year || null,
-    game.metacritic != null ? `MC ${game.metacritic}` : null,
+    game.metacritic != null ? t("game.metacriticShort", { score: game.metacritic }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -119,7 +121,7 @@ export function MatchHeroCard({ game, rank, voteMeta }: Props) {
         <div className={styles.heroCover}>
           <Image
             src={game.image}
-            alt={`${game.title} cover`}
+            alt={t("game.coverAlt", { title: game.title })}
             fill
             className={styles.cover}
             sizes="(max-width: 768px) 100vw, 280px"
@@ -157,7 +159,10 @@ export function MatchHeroCard({ game, rank, voteMeta }: Props) {
                   type="button"
                   className={styles.heroShot}
                   onClick={() => setGalleryIndex(i)}
-                  aria-label={`${game.title} screenshot ${i + 1}`}
+                  aria-label={t("swipe.screenshotN", {
+                    title: game.title,
+                    n: i + 1,
+                  })}
                 >
                   <Image
                     src={src}
@@ -191,7 +196,7 @@ export function MatchHeroCard({ game, rank, voteMeta }: Props) {
                       className={styles.heroSteamIcon}
                       aria-hidden
                     />
-                    Open in SteamDB
+                    {t("results.openInSteamDb")}
                   </Button>
                 </>
               ) : (
@@ -203,7 +208,7 @@ export function MatchHeroCard({ game, rank, voteMeta }: Props) {
                   className={styles.noSteamBtn}
                   aria-disabled
                 >
-                  No Steam
+                  {t("game.noSteam")}
                 </Button>
               )}
             </div>

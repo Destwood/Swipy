@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { genreDisplayLabel, modeDisplayLabel } from "@/features/games/lib/genre-label";
+import { useT } from "@/features/i18n";
 import { GameFavoriteButton } from "@/features/games/components/GameFavoriteButton";
 import { GamePriceBadge } from "@/features/games/components/GamePriceBadge";
 import { SteamStoreButton } from "@/features/games/components/SteamStoreButton";
@@ -28,6 +30,7 @@ export function GameInfoSidebar({
   compact = false,
   headerAction,
 }: Props) {
+  const t = useT();
   const [steam, setSteam] = useState<SteamMedia | null>(null);
   const [steamReady, setSteamReady] = useState(!game.steamAppId);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
@@ -93,7 +96,7 @@ export function GameInfoSidebar({
   return (
     <aside
       className={`${styles.root}${compact ? ` ${styles.compact}` : ""}`}
-      aria-label={`${game.title} details`}
+      aria-label={t("swipe.gameDetails", { title: game.title })}
     >
       <div className={styles.titleRow}>
         <h2 className={styles.title}>{game.title}</h2>
@@ -114,7 +117,7 @@ export function GameInfoSidebar({
           <ul className={styles.tags}>
             {tags.map((tag) => (
               <li key={tag} className={styles.tag}>
-                {tag}
+                {genreDisplayLabel(t, modeDisplayLabel(t, tag))}
               </li>
             ))}
           </ul>
@@ -138,7 +141,10 @@ export function GameInfoSidebar({
                 type="button"
                 className={styles.shot}
                 onClick={() => setGalleryIndex(i)}
-                aria-label={`${game.title} screenshot ${i + 1}`}
+                aria-label={t("swipe.screenshotN", {
+                  title: game.title,
+                  n: i + 1,
+                })}
               >
                 <div className={`${styles.shotSkeleton} sw-shimmer`} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}

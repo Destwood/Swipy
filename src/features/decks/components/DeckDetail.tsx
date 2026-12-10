@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Deck } from "@/features/decks/data/decks";
+import { localizeDeck } from "@/features/decks/lib/deck-label";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
+import { useT } from "@/features/i18n";
 import { deleteDeck, getDeckById, isUserDeck } from "@/features/decks/lib/deck-store";
 import type { Game } from "@/features/games/data/games";
 import {
@@ -21,7 +24,6 @@ import { GamePriceBadge } from "@/features/games/components/GamePriceBadge";
 import { MetacriticBadge } from "@/features/games/components/MetacriticBadge";
 import { SteamGameTile } from "@/features/games/components/SteamGameTile";
 import { gameCoverSrc } from "@/features/games/lib/igdb/image";
-import { normalizeGenreLabel } from "@/features/games/lib/genre-label";
 import styles from "./DeckDetail.module.css";
 
 type Props = {
@@ -29,8 +31,13 @@ type Props = {
 };
 
 function GamesSkeleton({ count }: { count: number }) {
+  const t = useT();
   return (
-    <ul className={styles.grid} aria-busy="true" aria-label="Loading games">
+    <ul
+      className={styles.grid}
+      aria-busy="true"
+      aria-label={t("decks.loadingGamesAria")}
+    >
       {Array.from({ length: count }, (_, i) => (
         <li key={`sk-${i}`} className={styles.skeletonTile} aria-hidden>
           <div className={`${styles.skeletonCover} sw-shimmer`} />
@@ -45,8 +52,9 @@ function GamesSkeleton({ count }: { count: number }) {
 }
 
 export function DeckDetail({ deckId }: Props) {
+  const t = useT();
   const router = useRouter();
-  const [deck, setDeck] = useState<Deck | null | undefined>(undefined);
+  const [rawDeck, setDeck] = useState<Deck | null | undefined>(undefined);
   const [games, setGames] = useState<Game[]>([]);
   const [gamesLoading, setGamesLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -84,17 +92,19 @@ export function DeckDetail({ deckId }: Props) {
     };
   }, [deckId]);
 
+  const deck = rawDeck ? localizeDeck(t, rawDeck) : rawDeck;
+
   async function onConfirmDelete() {
     if (!deck) return;
     try {
       if (!(await deleteDeck(deck.id))) {
-        toast("Could not delete deck");
+        toast(t("decks.deleteFailed"));
         return;
       }
       setConfirmOpen(false);
       router.push("/decks");
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not delete deck");
+      toast(err instanceof Error ? err.message : t("decks.deleteFailed"));
     }
   }
 
@@ -102,7 +112,7 @@ export function DeckDetail({ deckId }: Props) {
     return (
       <div className={styles.page}>
         <Link href="/decks" className={styles.backLink}>
-          ← Decks
+          {t("decks.backToDecks")}
         </Link>
         <div className={styles.header}>
           <div className={styles.headerText}>
@@ -110,7 +120,7 @@ export function DeckDetail({ deckId }: Props) {
             <div className={`${styles.skeletonSub} sw-shimmer`} />
           </div>
         </div>
-        <h2 className={styles.sectionTitle}>Games in this deck</h2>
+        <h2 className={styles.sectionTitle}>{t("decks.gamesInDeck")}</h2>
         <GamesSkeleton count={16} />
       </div>
     );
@@ -120,15 +130,15 @@ export function DeckDetail({ deckId }: Props) {
     return (
       <div className={styles.page}>
         <Link href="/decks" className={styles.backLink}>
-          ← Decks
+          {t("decks.backToDecks")}
         </Link>
         <div className={styles.missing}>
-          <h1 className={styles.missingTitle}>Deck not found</h1>
+          <h1 className={styles.missingTitle}>{t("decks.notFound")}</h1>
           <p className={styles.missingText}>
-            It may have been deleted or the link is outdated.
+            {t("decks.notFoundHint")}
           </p>
           <Button href="/decks" variant={ButtonVariant.Dark} size={ButtonSize.Sm}>
-            Back to decks
+            {t("decks.backToDecksButton")}
           </Button>
         </div>
       </div>
@@ -140,15 +150,17 @@ export function DeckDetail({ deckId }: Props) {
   return (
     <div className={styles.page}>
       <Link href="/decks" className={styles.backLink}>
-        ← Decks
+        {t("decks.backToDecks")}
       </Link>
 
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h1 className={styles.title}>{deck.name}</h1>
           <p className={styles.meta}>
-            {deck.gameIds.length} {deck.gameIds.length === 1 ? "game" : "games"}
-            {isUserDeck(deck) ? " · custom" : " · seed"}
+            {t("decks.games", { count: deck.gameIds.length })}
+            {isUserDeck(deck)
+              ? ` · ${t("decks.custom")}`
+              : ` · ${t("decks.seed")}`}
           </p>
           {deck.description ? (
             <p className={styles.description}>{deck.description}</p>
@@ -161,14 +173,14 @@ export function DeckDetail({ deckId }: Props) {
             variant={ButtonVariant.Accent}
             size={ButtonSize.Sm}
           >
-            Use in session
+            {t("decks.useInSession")}
           </Button>
           <Button
             href={`/decks/${encodeURIComponent(deck.id)}/edit`}
             variant={ButtonVariant.Dark}
             size={ButtonSize.Sm}
           >
-            Edit
+            {t("decks.edit")}
           </Button>
           <Button
             type="button"
@@ -176,17 +188,17 @@ export function DeckDetail({ deckId }: Props) {
             variant={ButtonVariant.Danger}
             size={ButtonSize.Sm}
           >
-            Delete
+            {t("decks.delete")}
           </Button>
         </div>
       </header>
 
       <ConfirmDialog
         open={confirmOpen}
-        title={`Delete “${deck.name}”?`}
-        description="This cannot be undone. The deck will be removed from your list."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={t("decks.deleteTitle", { name: deck.name })}
+        description={t("decks.deleteDescription")}
+        confirmLabel={t("decks.delete")}
+        cancelLabel={t("common.cancel")}
         danger
         onCancel={() => setConfirmOpen(false)}
         onConfirm={onConfirmDelete}
@@ -198,22 +210,22 @@ export function DeckDetail({ deckId }: Props) {
         onClose={() => setUseOpen(false)}
       />
 
-      <h2 className={styles.sectionTitle}>Games in this deck</h2>
+      <h2 className={styles.sectionTitle}>{t("decks.gamesInDeck")}</h2>
 
       {gamesLoading ? (
         <GamesSkeleton count={skeletonCount} />
       ) : games.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyTitle}>No games yet</p>
+          <p className={styles.emptyTitle}>{t("decks.noGamesTitle")}</p>
           <p className={styles.emptyText}>
-            Add games from the catalog to fill this deck.
+            {t("decks.noGamesHint")}
           </p>
           <Button
             href={`/decks/${encodeURIComponent(deck.id)}/edit`}
             variant={ButtonVariant.Dark}
             size={ButtonSize.Sm}
           >
-            Edit deck
+            {t("decks.editDeck")}
           </Button>
         </div>
       ) : (
@@ -242,7 +254,7 @@ export function DeckDetail({ deckId }: Props) {
                     <p className={styles.gameMeta}>
                       {game.year || "—"}
                       {game.genres[0]
-                        ? ` · ${normalizeGenreLabel(game.genres[0])}`
+                        ? ` · ${genreDisplayLabel(t, game.genres[0])}`
                         : ""}
                     </p>
                     <GamePriceBadge appId={game.steamAppId} size="xs" />

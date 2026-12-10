@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import CopyIcon from "@/assets/icons/copy.svg";
@@ -24,6 +25,7 @@ export function ResultsPageToolbar({
   copyDisabled = false,
   menuItems,
 }: Props) {
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +52,7 @@ export function ResultsPageToolbar({
       >
         <span className={styles.copyLabel}>
           <CopyIcon className={styles.copyIcon} aria-hidden />
-          Copy link
+          {t("results.copyLink")}
         </span>
       </Button>
 
@@ -60,7 +62,7 @@ export function ResultsPageToolbar({
             type="button"
             variant={ButtonVariant.Dark}
             size={ButtonSize.Sm}
-            aria-label="More"
+            aria-label={t("results.more")}
             aria-expanded={menuOpen}
             className={styles.menuTrigger}
             onClick={() => setMenuOpen((open) => !open)}

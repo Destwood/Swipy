@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSteamQueryInput } from "@/features/games/lib/steam/catalog-query";
+import { createTranslator } from "@/features/i18n/translate";
 import { EMPTY_EXTRA_FILTERS } from "@/features/games/lib/catalog-filters";
 import {
   EMPTY_INFINITE_FILTERS,
@@ -9,6 +10,8 @@ import {
   normalizeInfiniteFilters,
   type InfiniteFilterState,
 } from "./infinite-filters";
+
+const t = createTranslator("en");
 
 const withExtra = (
   patch: Partial<InfiniteFilterState["extra"]>,
@@ -46,7 +49,7 @@ describe("infinite filters extras", () => {
   });
 
   it("mentions extras in the label", () => {
-    const label = infiniteFilterLabel(withExtra({ onSale: true, deck: true }));
+    const label = infiniteFilterLabel(t, withExtra({ onSale: true, deck: true }));
     expect(label).toContain("On sale");
     expect(label).toContain("Steam Deck");
   });
@@ -82,7 +85,7 @@ describe("infinite filters release and demo", () => {
     );
     expect(params.get("demo")).toBe("1");
     expect(params.get("era")).toBe("recent");
-    expect(infiniteFilterLabel(withExtra({ demo: true }))).toContain("Has demo");
+    expect(infiniteFilterLabel(t, withExtra({ demo: true }))).toContain("Has demo");
   });
 });
 
@@ -90,7 +93,7 @@ describe("infinite filters skip viewed", () => {
   it("changes the key and label but is not sent to the server", () => {
     const on = { ...EMPTY_INFINITE_FILTERS, skipSeen: true };
     expect(filtersToKey(on)).not.toBe(filtersToKey(EMPTY_INFINITE_FILTERS));
-    expect(infiniteFilterLabel(on)).toContain("Skip viewed");
+    expect(infiniteFilterLabel(t, on)).toContain("Skip viewed");
     expect(infiniteFilterSearchParams(on, 1, 20).has("skipSeen")).toBe(false);
   });
 });

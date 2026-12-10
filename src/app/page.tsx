@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getT } from "@/features/i18n/server";
 import { HERO_IMG } from "@/features/games/data/games";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
 import { HomeFindGame } from "@/features/shell/components/HomeFindGame";
@@ -7,12 +8,14 @@ import { SwipyLogo } from "@/features/shell/components/SwipyLogo";
 import { Button, ButtonVariant } from "@/shared/ui/Button";
 import styles from "./page.module.css";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getT();
+
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-theme-scope="dark">
       <Image
         src={HERO_IMG}
-        alt="Dark atmospheric bokeh lights"
+        alt={t("home.heroAlt")}
         fill
         priority
         className={styles.heroImage}
@@ -28,7 +31,7 @@ export default function HomePage() {
       <div className={styles.content}>
         <SwipyLogo size="hero" />
 
-        <p className={styles.tagline}>Swipe with friends. Pick what to play.</p>
+        <p className={styles.tagline}>{t("home.tagline")}</p>
 
         <div className={styles.actions}>
           <div className={styles.primaryRow}>
@@ -36,7 +39,7 @@ export default function HomePage() {
             <HomeInfiniteMode />
           </div>
           <Button href="/session/join" variant={ButtonVariant.Dark}>
-            Join lobby
+            {t("home.joinLobby")}
           </Button>
         </div>
       </div>

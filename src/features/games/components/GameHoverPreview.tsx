@@ -1,5 +1,7 @@
 "use client";
 
+import { intlLocale, useLocale, useT } from "@/features/i18n";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
 import Image from "next/image";
 import {
   useCallback,
@@ -34,12 +36,12 @@ function canHoverPreview() {
   return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
-function formatRelease(game: Game) {
+function formatRelease(game: Game, locale: string) {
   if (game.releaseDate) {
     const [year, month, day] = game.releaseDate.split("-").map(Number);
     if (year && month && day) {
       return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
-        "en-GB",
+        locale,
         {
           day: "numeric",
           month: "short",
@@ -70,6 +72,8 @@ export function GameHoverPreview({
   variant = "tile",
   className,
 }: Props) {
+  const t = useT();
+  const { locale } = useLocale();
   const anchorRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const showTimer = useRef(0);
@@ -85,7 +89,7 @@ export function GameHoverPreview({
   const [index, setIndex] = useState(0);
 
   const images = useMemo(() => previewImages(game), [game]);
-  const release = formatRelease(game);
+  const release = formatRelease(game, intlLocale(locale));
   const description = realDescription(game);
   const current = images[index] ?? images[0];
   const hasGallery = images.length > 1;
@@ -223,7 +227,7 @@ export function GameHoverPreview({
                   <button
                     type="button"
                     className={styles.mediaHit}
-                    aria-label={`Open ${game.title} screenshots`}
+                    aria-label={t("game.openScreenshots", { title: game.title })}
                     onClick={openGallery}
                   >
                     <Image
@@ -243,7 +247,7 @@ export function GameHoverPreview({
                       <button
                         type="button"
                         className={`${styles.nav} ${styles.prev}`}
-                        aria-label="Previous image"
+                        aria-label={t("game.prevImage")}
                         onClick={() => step(-1)}
                       >
                         <span className={styles.navFace}>
@@ -253,7 +257,7 @@ export function GameHoverPreview({
                       <button
                         type="button"
                         className={`${styles.nav} ${styles.next}`}
-                        aria-label="Next image"
+                        aria-label={t("game.nextImage")}
                         onClick={() => step(1)}
                       >
                         <span className={styles.navFace}>
@@ -285,7 +289,7 @@ export function GameHoverPreview({
                     <div className={styles.genres}>
                       {game.genres.slice(0, 4).map((g) => (
                         <span key={g} className={styles.chip}>
-                          {g}
+                          {genreDisplayLabel(t, g)}
                         </span>
                       ))}
                     </div>

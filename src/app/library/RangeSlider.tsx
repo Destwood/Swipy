@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/features/i18n";
 import styles from "./RangeSlider.module.css";
 
 const DEBOUNCE_MS = 350;
@@ -32,6 +33,7 @@ export function RangeSlider({
   format,
   onChange,
 }: Props) {
+  const t = useT();
   const [draft, setDraft] = useState({ low, high });
   const [synced, setSynced] = useState({ low, high });
   const onChangeRef = useRef(onChange);
@@ -84,7 +86,7 @@ export function RangeSlider({
         <input
           type="range"
           className={styles.input}
-          aria-label={`${label}, minimum`}
+          aria-label={t("catalog.range.minimum", { label })}
           min={min}
           max={max}
           step={step}
@@ -97,7 +99,7 @@ export function RangeSlider({
         <input
           type="range"
           className={styles.input}
-          aria-label={`${label}, maximum`}
+          aria-label={t("catalog.range.maximum", { label })}
           min={min}
           max={max}
           step={step}

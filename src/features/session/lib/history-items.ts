@@ -1,3 +1,5 @@
+import type { Translate } from "@/features/i18n";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
 import {
   ensureGamesInLibrary,
   getLibraryGamesByIds,
@@ -12,8 +14,10 @@ export type HistoryListItem = {
   title: string;
   completedAt: string;
   covers: string[];
-  tags: [string, string, string];
-  stats: string;
+  source: "infinite" | "deck";
+  topGenre: string | null;
+  swipeCount: number;
+  memberCount: number;
   href: string;
   coopCode?: string;
   sessionId?: string;
@@ -69,12 +73,10 @@ export async function buildSoloHistoryItem(
     title: entry.label,
     completedAt: entry.createdAt,
     covers,
-    tags: [
-      "Solo",
-      entry.mode === "infinite" ? "Infinite" : "Deck",
-      genre ?? `${likes} liked`,
-    ],
-    stats: `${entry.votes.length} swipes · ${likes} liked`,
+    source: entry.mode === "infinite" ? "infinite" : "deck",
+    topGenre: genre,
+    swipeCount: entry.votes.length,
+    memberCount: 1,
     href: `/infinite/matches?session=${encodeURIComponent(entry.id)}`,
     likeCount: likes,
     deckId: entry.deckId,
@@ -110,14 +112,10 @@ export async function buildCoopHistoryItem(input: {
     title: input.deckName,
     completedAt,
     covers,
-    tags: [
-      solo ? "Solo" : "With friends",
-      "Deck",
-      genre ?? (solo ? `${likedIds.length} liked` : `${input.memberCount} players`),
-    ],
-    stats: solo
-      ? `${input.votes.length} swipes · ${likedIds.length} liked`
-      : `${input.code} · ${input.memberCount} players · ${input.votes.length} votes`,
+    source: "deck",
+    topGenre: genre,
+    swipeCount: input.votes.length,
+    memberCount: input.memberCount,
     href: "/session/matches",
     coopCode: input.code,
     sessionId: input.sessionId,
@@ -145,15 +143,19 @@ function dayKey(iso: string): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-export function formatHistoryDayLabel(iso: string): string {
+export function formatHistoryDayLabel(
+  t: Translate,
+  locale: string,
+  iso: string,
+): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  if (sameCalendarDay(date, today)) return "Today";
-  if (sameCalendarDay(date, yesterday)) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, {
+  if (sameCalendarDay(date, today)) return t("history.today");
+  if (sameCalendarDay(date, yesterday)) return t("history.yesterday");
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "short",
     day: "numeric",
@@ -166,7 +168,11 @@ export type HistoryDayGroup = {
   items: HistoryListItem[];
 };
 
-export function groupHistoryByDay(items: HistoryListItem[]): HistoryDayGroup[] {
+export function groupHistoryByDay(
+  items: HistoryListItem[],
+  t: Translate,
+  locale: string,
+): HistoryDayGroup[] {
   const sorted = sortHistoryItems(items);
   const groups: HistoryDayGroup[] = [];
   for (const item of sorted) {
@@ -178,9 +184,41 @@ export function groupHistoryByDay(items: HistoryListItem[]): HistoryDayGroup[] {
     }
     groups.push({
       dayKey: key,
-      label: formatHistoryDayLabel(item.completedAt),
+      label: formatHistoryDayLabel(t, locale, item.completedAt),
       items: [item],
     });
   }
   return groups;
+}
+
+export function historyItemTags(
+  t: Translate,
+  item: HistoryListItem,
+): [string, string, string] {
+  const solo = item.memberCount <= 1;
+  const likes = item.likeCount;
+  return [
+    solo ? t("history.solo") : t("history.withFriends"),
+    item.source === "infinite" ? t("history.infinite") : t("history.deck"),
+    item.topGenre
+      ? genreDisplayLabel(t, item.topGenre)
+      : solo
+        ? t("history.likedCount", { count: likes })
+        : t("history.playersCount", { count: item.memberCount }),
+  ];
+}
+
+export function historyItemStats(t: Translate, item: HistoryListItem): string {
+  const solo = item.memberCount <= 1;
+  if (solo) {
+    return t("history.statsSolo", {
+      swipes: item.swipeCount,
+      liked: item.likeCount,
+    });
+  }
+  return t("history.statsCoop", {
+    code: item.coopCode ?? "",
+    players: item.memberCount,
+    votes: item.swipeCount,
+  });
 }

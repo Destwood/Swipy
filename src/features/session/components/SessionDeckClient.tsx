@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeck, localizeDeckName } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import Link from "next/link";
 import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
 import HeartIcon from "@/assets/icons/heart.svg";
@@ -34,6 +36,7 @@ import { PageBackLink } from "@/shared/ui/PageBackLink";
 import styles from "./SessionDeckClient.module.css";
 
 export function SessionDeckClient() {
+  const t = useT();
   const router = useRouter();
   const [games, setGames] = useState<Game[]>([]);
   const [deckName, setDeckName] = useState("Deck");
@@ -55,7 +58,7 @@ export function SessionDeckClient() {
     async function load() {
       const active = getActiveSession();
       if (!active) {
-        setError("No active session.");
+        setError(t("swipe.noActiveSession"));
         setReady(true);
         return;
       }
@@ -66,12 +69,18 @@ export function SessionDeckClient() {
       const snapshotIds = await fetchSessionGames(session.id);
       if (snapshotIds.length > 0) {
         const list = await ensureGamesInLibrary(snapshotIds);
-        setDeckName(session.deck_name ?? "Deck");
+        setDeckName(
+          session.deck_name
+            ? localizeDeckName(t, session.deck_name)
+            : t("swipe.deckFallback"),
+        );
         setGames(list);
       } else {
         const deck = await getDeckById(session.deck_id);
         const list = deck ? getLibraryGamesByIds(deck.gameIds) : [];
-        setDeckName(deck?.name ?? session.deck_id);
+        setDeckName(
+          deck ? localizeDeck(t, deck).name : session.deck_id,
+        );
         setGames(list);
       }
       goTo(0);
@@ -82,7 +91,7 @@ export function SessionDeckClient() {
     }
 
     void load().catch((e) => {
-      setError(e instanceof Error ? e.message : "Failed to load deck");
+      setError(e instanceof Error ? e.message : t("swipe.loadDeckFailed"));
       setReady(true);
     });
   }, []);
@@ -120,7 +129,7 @@ export function SessionDeckClient() {
     }).then(
       () => true,
       (e: unknown) => {
-        setError(e instanceof Error ? e.message : "Vote failed");
+        setError(e instanceof Error ? e.message : t("swipe.voteFailed"));
         failedIndexRef.current = Math.min(
           failedIndexRef.current ?? votedIndex,
           votedIndex,
@@ -145,7 +154,7 @@ export function SessionDeckClient() {
           await markMemberDone(active.memberId);
           router.push("/session/matches");
         } catch (e) {
-          setError(e instanceof Error ? e.message : "Vote failed");
+          setError(e instanceof Error ? e.message : t("swipe.voteFailed"));
           rollbackFailedVotes();
         }
       })();
@@ -220,7 +229,7 @@ export function SessionDeckClient() {
       <div className={styles.errorPage}>
         <p className={styles.errorText}>{error}</p>
         <Link href="/session" className={styles.errorLink}>
-          Back to session
+          {t("swipe.backToSession")}
         </Link>
       </div>
     );
@@ -229,9 +238,9 @@ export function SessionDeckClient() {
   if (games.length === 0 || !current) {
     return (
       <div className={styles.emptyPage}>
-        <p className={styles.emptyText}>No games in this deck.</p>
+        <p className={styles.emptyText}>{t("swipe.noGamesInDeck")}</p>
         <Link href="/decks/new" className={styles.emptyLink}>
-          Create a deck
+          {t("swipe.createDeck")}
         </Link>
       </div>
     );
@@ -249,7 +258,7 @@ export function SessionDeckClient() {
             <div className={styles.chromeNav}>
               <PageBackLink href={lobbyHref} className={styles.chromeChip}>
                 <ChevronLeftIcon className={styles.chipGlyph} aria-hidden />
-                Lobby
+                {t("swipe.lobby")}
               </PageBackLink>
               <div className={styles.members}>
                 {members.slice(0, 4).map((m) => (
@@ -284,7 +293,7 @@ export function SessionDeckClient() {
           dock={
             <Link href="/session/matches" className={styles.chromeChip}>
               <HeartIcon className={styles.chipIcon} aria-hidden />
-              Matches
+              {t("swipe.matches")}
             </Link>
           }
           handleRef={stageRef}

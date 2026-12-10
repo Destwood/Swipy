@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
+import { useT } from "@/features/i18n";
 import {
   ensureGamesInLibrary,
   getLibraryGameById,
@@ -41,6 +42,7 @@ export function InfiniteMatchesPopover({
   onClose,
   onRequeue,
 }: Props) {
+  const t = useT();
   const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<InfiniteSessionState | null>(null);
@@ -127,14 +129,14 @@ export function InfiniteMatchesPopover({
   }
 
   return (
-    <div ref={panelRef} className={styles.panel} role="dialog" aria-label="Session matches">
+    <div ref={panelRef} className={styles.panel} role="dialog" aria-label={t("swipe.matchesDialog")}>
       <div className={styles.header}>
-        <p className={styles.title}>Matches</p>
-        <p className={styles.meta}>{session.votes.length} swiped</p>
+        <p className={styles.title}>{t("swipe.matches")}</p>
+        <p className={styles.meta}>{t("swipe.swiped", { count: session.votes.length })}</p>
       </div>
 
       {ordered.length === 0 ? (
-        <p className={styles.empty}>Swipe a few games first.</p>
+        <p className={styles.empty}>{t("swipe.swipeFirst")}</p>
       ) : (
         <ul className={styles.list}>
           {ordered.map((vote) => {
@@ -146,7 +148,7 @@ export function InfiniteMatchesPopover({
                     vote.value === "like" ? styles.badgeLike : styles.badgeSkip
                   }`}
                 >
-                  {vote.value === "like" ? "Like" : "Skip"}
+                  {vote.value === "like" ? t("common.like") : t("common.skip")}
                 </span>
                 <span className={styles.gameTitle}>
                   {game?.title ?? vote.gameId}
@@ -154,8 +156,10 @@ export function InfiniteMatchesPopover({
                 <button
                   type="button"
                   className={styles.requeueBtn}
-                  title="Return to swipe list"
-                  aria-label={`Return ${game?.title ?? vote.gameId} to swipe list`}
+                  title={t("swipe.requeue")}
+                  aria-label={t("swipe.requeueGame", {
+                    title: game?.title ?? vote.gameId,
+                  })}
                   onClick={() => handleRequeue(vote.gameId)}
                 >
                   <ChevronLeftIcon className={styles.requeueIcon} aria-hidden />
@@ -174,7 +178,9 @@ export function InfiniteMatchesPopover({
           disabled={busy || ordered.length === 0}
           onClick={() => void handleFinish()}
         >
-          {session.finishedHistoryId ? "View results" : "Finish"}
+          {session.finishedHistoryId
+            ? t("swipe.viewResults")
+            : t("swipe.finish")}
         </Button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tc } from "@/features/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Game } from "@/features/games/data/games";
 import type { CatalogFilterState } from "@/features/games/lib/catalog-filters";
@@ -88,7 +89,7 @@ export function useCatalogGames(
               signal: controller.signal,
             });
             const data = (await res.json()) as CatalogResponse;
-            if (!res.ok) throw new Error(data.error ?? "Could not load games");
+            if (!res.ok) throw new Error(data.error ?? tc("catalog.loadFailed"));
             return { page, data };
           }));
           if (controller.signal.aborted) return;
@@ -115,7 +116,7 @@ export function useCatalogGames(
       } catch (cause) {
         if (controller.signal.aborted) return;
         cursor.failed = true;
-        setError(cause instanceof Error ? cause.message : "Network error - could not load games");
+        setError(cause instanceof Error ? cause.message : tc("catalog.networkError"));
         controller.abort();
       } finally {
         if (controllerRef.current === controller) {

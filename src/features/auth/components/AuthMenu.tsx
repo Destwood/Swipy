@@ -7,8 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { CustomCursorToggle } from "@/features/custom-cursor";
 import { googleAvatarUrl } from "@/features/auth/lib/google-avatar";
 import { useSteamOpenPreference } from "@/features/games/lib/use-steam-open-preference";
-import { useTheme } from "@/features/theme";
-import { THEME_SWITCH_ENABLED } from "@/features/theme/theme-script";
+import { useT } from "@/features/i18n";
 import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 import { PreferenceToggle } from "@/shared/ui/PreferenceToggle";
 import styles from "./AuthMenu.module.css";
@@ -20,7 +19,7 @@ export function AuthMenu() {
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const steam = useSteamOpenPreference();
-  const { theme, setTheme } = useTheme();
+  const t = useT();
 
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
@@ -72,7 +71,7 @@ export function AuthMenu() {
   if (!user) {
     return (
       <Link href="/login" className={styles.loginLink}>
-        Sign in
+        {t("auth.signIn")}
       </Link>
     );
   }
@@ -81,7 +80,7 @@ export function AuthMenu() {
     user.user_metadata?.full_name ||
     user.user_metadata?.name ||
     user.email?.split("@")[0] ||
-    "Account";
+    t("auth.account");
   const avatarUrl = googleAvatarUrl(user);
 
   return (
@@ -114,57 +113,50 @@ export function AuthMenu() {
       </button>
 
       {open ? (
-        <div id={menuId} className={styles.dropdown} aria-label="Account">
+        <div id={menuId} className={styles.dropdown} aria-label={t("auth.account")}>
           <div className={styles.section}>
             <Link
               href="/account"
               className={styles.menuLink}
               onClick={() => setOpen(false)}
             >
-              Account
+              {t("auth.account")}
             </Link>
             <Link
               href="/account/preferences"
               className={styles.menuLink}
               onClick={() => setOpen(false)}
             >
-              Preferences
+              {t("auth.preferences")}
             </Link>
             <Link
               href="/account/integrations"
               className={styles.menuLink}
               onClick={() => setOpen(false)}
             >
-              Integrations
+              {t("auth.integrations")}
             </Link>
             <Link
               href="/history"
               className={styles.menuLink}
               onClick={() => setOpen(false)}
             >
-              History
+              {t("auth.history")}
             </Link>
             <Link
               href="/ignored"
               className={styles.menuLink}
               onClick={() => setOpen(false)}
             >
-              Ignored games
+              {t("auth.ignoredGames")}
             </Link>
           </div>
           <div className={styles.divider} />
           <div className={styles.section}>
-            {THEME_SWITCH_ENABLED ? (
-              <PreferenceToggle
-                label="Light theme"
-                checked={theme === "light"}
-                onChange={(next) => setTheme(next ? "light" : "dark")}
-              />
-            ) : null}
             <CustomCursorToggle />
             {steam.ready ? (
               <PreferenceToggle
-                label="Open in Steam"
+                label={t("auth.openInSteam")}
                 checked={steam.openInSteam}
                 onChange={steam.setOpenInSteam}
               />
@@ -176,7 +168,7 @@ export function AuthMenu() {
             onClick={() => void signOut()}
             className={styles.signOut}
           >
-            Sign out
+            {t("auth.signOut")}
           </button>
         </div>
       ) : null}

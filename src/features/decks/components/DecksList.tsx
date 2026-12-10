@@ -7,6 +7,9 @@ import SearchIcon from "@/assets/icons/search.svg";
 import StarIcon from "@/assets/icons/star.svg";
 import StarOutlineIcon from "@/assets/icons/star-outline.svg";
 import type { Deck } from "@/features/decks/data/decks";
+import { localizeDeck } from "@/features/decks/lib/deck-label";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
+import { useT, type Translate } from "@/features/i18n";
 import { deleteDeck, isUserDeck, listDecks } from "@/features/decks/lib/deck-store";
 import { useAuthUser } from "@/features/auth/lib/use-auth-user";
 import {
@@ -80,9 +83,10 @@ export function DecksList({
   pickHint,
   back,
 }: DecksListProps) {
+  const t = useT();
   const pickMode = mode === "pick";
   const { user, ready: authReady } = useAuthUser();
-  const [decks, setDecks] = useState<DeckView[]>([]);
+  const [rawDecks, setDecks] = useState<DeckView[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
@@ -114,6 +118,11 @@ export function DecksList({
     };
   }, [authReady, user?.id]);
 
+  const decks = useMemo(
+    () => rawDecks.map((deck) => localizeDeck(t, deck)),
+    [rawDecks, t],
+  );
+
   const totalGames = decks.reduce((n, d) => n + d.gameIds.length, 0);
 
   const filtered = useMemo(() => {
@@ -126,12 +135,14 @@ export function DecksList({
       list = list.filter(
         (d) =>
           d.name.toLowerCase().includes(q) ||
-          d.genres.some((g) => g.toLowerCase().includes(q)) ||
+          d.genres.some((g) =>
+            genreDisplayLabel(t, g).toLowerCase().includes(q),
+          ) ||
           (d.description?.toLowerCase().includes(q) ?? false),
       );
     }
     return list;
-  }, [decks, filter, search, favorites]);
+  }, [decks, filter, search, favorites, t]);
 
   function toggleFav(id: string) {
     setFavorites((prev) => {
@@ -146,13 +157,13 @@ export function DecksList({
   async function onDelete(id: string) {
     try {
       if (!(await deleteDeck(id))) {
-        toast("Could not delete deck");
+        toast(t("decks.deleteFailed"));
         return;
       }
       setPendingDelete(null);
       await reload();
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not delete deck");
+      toast(err instanceof Error ? err.message : t("decks.deleteFailed"));
     }
   }
 
@@ -160,10 +171,14 @@ export function DecksList({
     <div className={styles.page}>
       <ConfirmDialog
         open={Boolean(pendingDelete)}
-        title={pendingDelete ? `Delete “${pendingDelete.name}”?` : "Delete deck?"}
-        description="This cannot be undone. The deck will be removed from your list."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={
+          pendingDelete
+            ? t("decks.deleteTitle", { name: pendingDelete.name })
+            : t("decks.deleteTitleFallback")
+        }
+        description={t("decks.deleteDescription")}
+        confirmLabel={t("decks.delete")}
+        cancelLabel={t("common.cancel")}
         danger
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
@@ -180,21 +195,21 @@ export function DecksList({
         <div>
           {back}
           <h1 className={styles.title}>
-            {pickMode ? "Select a deck" : "Decks"}
+            {pickMode ? t("decks.selectTitle") : t("decks.title")}
           </h1>
           <p className={styles.subtitle}>
             {hydrating
-              ? "Loading games from IGDB…"
+              ? t("decks.loadingGames")
               : pickMode
-                ? (pickHint ?? "Pick one deck for this session.")
-                : `${decks.length} ${decks.length === 1 ? "deck" : "decks"} · ${totalGames} games total`}
+                ? (pickHint ?? t("decks.pickHint"))
+                : t("decks.summary", { count: decks.length, games: totalGames })}
           </p>
         </div>
         <Button href="/decks/new" variant={ButtonVariant.Accent}>
           <span className={styles.plusIcon} aria-hidden>
             +
           </span>
-          New deck
+          {t("decks.newDeck")}
         </Button>
       </div>
 
@@ -202,8 +217,8 @@ export function DecksList({
         <div className={styles.tabs}>
           {(
             [
-              { id: "all", label: "All decks" },
-              { id: "favorites", label: "Favorites" },
+              { id: "all", label: t("decks.all") },
+              { id: "favorites", label: t("decks.favorites") },
             ] as const
           ).map((tab) => (
             <FilterChip
@@ -223,7 +238,8 @@ export function DecksList({
           <SearchIcon className={styles.searchIcon} aria-hidden />
           <input
             type="search"
-            placeholder="Search decks…"
+            placeholder={t("decks.searchPlaceholder")}
+            aria-label={t("decks.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className={styles.searchInput}
@@ -232,7 +248,7 @@ export function DecksList({
       </div>
 
       {hydrating || !authReady ? (
-        <ul className={styles.grid} aria-busy="true" aria-label="Loading decks">
+        <ul className={styles.grid} aria-busy="true" aria-label={t("decks.loadingDecks")}>
           {Array.from({ length: 6 }, (_, i) => (
             <li key={`sk-${i}`} className={styles.skeletonCard} aria-hidden>
               <div className={styles.skeletonMosaic}>
@@ -254,14 +270,14 @@ export function DecksList({
         </ul>
       ) : filtered.length === 0 && search ? (
         <div className={styles.emptySearch}>
-          <p className={styles.emptyTitle}>No decks match “{search}”</p>
-          <p className={styles.emptyText}>Try a different name or genre.</p>
+          <p className={styles.emptyTitle}>{t("decks.noMatch", { query: search })}</p>
+          <p className={styles.emptyText}>{t("decks.noMatchHint")}</p>
           <button
             type="button"
             onClick={() => setSearch("")}
             className={styles.clearSearch}
           >
-            Clear search
+            {t("decks.clearSearch")}
           </button>
         </div>
       ) : (
@@ -271,7 +287,7 @@ export function DecksList({
               <DeckCard
                 deck={deck}
                 isFavorite={favorites.has(deck.id)}
-                ctaLabel={pickMode ? "Select" : "Use in session"}
+                ctaLabel={pickMode ? t("decks.select") : t("decks.useInSession")}
                 onToggleFav={() => toggleFav(deck.id)}
                 onDelete={() => setPendingDelete(deck)}
                 onUse={() => {
@@ -289,8 +305,10 @@ export function DecksList({
               <HoverLift amount="md" className={styles.createLift}>
                 <Link href="/decks/new" className={styles.createCard}>
                   <span className={styles.createIcon}>+</span>
-                  <span className={styles.createTitle}>New deck</span>
-                  <span className={styles.createHint}>Pick games from the catalog</span>
+                  <span className={styles.createTitle}>{t("decks.newDeck")}</span>
+                  <span className={styles.createHint}>
+                    {t("decks.pickFromCatalog")}
+                  </span>
                 </Link>
               </HoverLift>
             </FadeIn>
@@ -316,6 +334,7 @@ function DeckCard({
   onDelete: () => void;
   onUse: () => void;
 }) {
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -354,7 +373,7 @@ function DeckCard({
         <div className={styles.cardActions}>
           <button
             type="button"
-            aria-label={isFavorite ? "Unfavorite" : "Favorite"}
+            aria-label={isFavorite ? t("decks.unfavorite") : t("decks.favorite")}
             onClick={onToggleFav}
             className={`${styles.iconButton} ${styles.favButton} ${isFavorite ? styles.iconButtonFav : ""}`}
           >
@@ -368,7 +387,7 @@ function DeckCard({
           <div className={styles.menuWrap}>
             <button
               type="button"
-              aria-label="More"
+              aria-label={t("decks.more")}
               onClick={() => setMenuOpen((v) => !v)}
               className={styles.iconButton}
             >
@@ -381,14 +400,14 @@ function DeckCard({
                   className={styles.menuItem}
                   onClick={() => setMenuOpen(false)}
                 >
-                  Open
+                  {t("decks.open")}
                 </Link>
                 <Link
                   href={`/decks/${encodeURIComponent(deck.id)}/edit`}
                   className={styles.menuItem}
                   onClick={() => setMenuOpen(false)}
                 >
-                  Edit
+                  {t("decks.edit")}
                 </Link>
                 <button
                   type="button"
@@ -398,7 +417,7 @@ function DeckCard({
                     onDelete();
                   }}
                 >
-                  Delete
+                  {t("decks.delete")}
                 </button>
               </div>
             ) : null}
@@ -425,7 +444,7 @@ function DeckCard({
                   key={g}
                   className={`${styles.tag} ${i === 0 ? styles.tagAccent : ""}`}
                 >
-                  {g}
+                  {genreDisplayLabel(t, g)}
                 </span>
               ))}
             </div>
@@ -436,8 +455,10 @@ function DeckCard({
 
         <div className={styles.cardFooter}>
           <span className={styles.meta}>
-            {deck.gameIds.length} games
-            {isUserDeck(deck) ? " · custom" : " · seed"}
+            {t("decks.games", { count: deck.gameIds.length })}
+            {isUserDeck(deck)
+              ? ` · ${t("decks.custom")}`
+              : ` · ${t("decks.seed")}`}
           </span>
         </div>
       </Link>

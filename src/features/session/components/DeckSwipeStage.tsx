@@ -1,5 +1,6 @@
 "use client";
 
+import { useT, type MessageKey } from "@/features/i18n";
 import {
   useCallback,
   useEffect,
@@ -55,6 +56,7 @@ function FlyingGhost({
   ghost: Ghost;
   onDone: (id: number) => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -95,7 +97,7 @@ function FlyingGhost({
         }`}
         style={{ opacity: 1 }}
       >
-        {ghost.value === "like" ? "Play" : "Skip"}
+        {ghost.value === "like" ? t("swipe.play") : t("swipe.skip")}
       </span>
       <GameCard game={ghost.game} />
     </div>
@@ -114,10 +116,10 @@ const SIDEBAR_NEXT_MODE: Record<SidebarMode, SidebarMode> = {
   compact: "hidden",
   hidden: "full",
 };
-const SIDEBAR_LABEL: Record<SidebarMode, string> = {
-  full: "Compact game details",
-  compact: "Hide game details",
-  hidden: "Show game details",
+const SIDEBAR_LABEL: Record<SidebarMode, MessageKey> = {
+  full: "swipe.sidebarCompact",
+  compact: "swipe.sidebarHide",
+  hidden: "swipe.sidebarShow",
 };
 const SIDEBAR_SLIDE_MS = 320;
 const FLY_PX = 460;
@@ -151,6 +153,7 @@ export function DeckSwipeStage({
 }: Props) {
   const [magnet, setMagnet] = useState<"like" | "skip" | null>(null);
   const [follow, setFollow] = useState({ x: 0, y: 0 });
+  const t = useT();
   const cardRef = useRef<HTMLDivElement>(null);
   const followRef = useRef({ x: 0, y: 0 });
   const followTargetRef = useRef({ x: 0, y: 0 });
@@ -390,8 +393,8 @@ export function DeckSwipeStage({
     <button
       type="button"
       className={`${styles.chromeChip} ${styles.sidebarToggle}`}
-      aria-label={SIDEBAR_LABEL[sidebarMode]}
-      title={SIDEBAR_LABEL[sidebarMode]}
+      aria-label={t(SIDEBAR_LABEL[sidebarMode])}
+      title={t(SIDEBAR_LABEL[sidebarMode])}
       onClick={toggleSidebar}
     >
       <SidebarToggleIcon className={styles.sidebarToggleIcon} aria-hidden />
@@ -491,13 +494,13 @@ export function DeckSwipeStage({
                     className={`${styles.stamp} ${styles.stampLike}`}
                     style={{ opacity: likeGlow }}
                   >
-                    Play
+                    {t("swipe.play")}
                   </span>
                   <span
                     className={`${styles.stamp} ${styles.stampSkip}`}
                     style={{ opacity: skipGlow }}
                   >
-                    Skip
+                    {t("swipe.skip")}
                   </span>
                   <GameCard key={current.id} game={current} />
                 </div>
@@ -521,7 +524,7 @@ export function DeckSwipeStage({
                     strokeLinejoin="round"
                   />
                 </svg>
-                Don’t show this game again
+                {t("swipe.dontShowAgain")}
               </button>
             ) : null}
           </div>
@@ -529,9 +532,9 @@ export function DeckSwipeStage({
 
         {onIgnore ? null : (
           <div className={styles.hints}>
-            <span>Drag left to skip</span>
+            <span>{t("swipe.dragLeft")}</span>
             <span className={styles.hintDivider}>·</span>
-            <span>Drag right to play</span>
+            <span>{t("swipe.dragRight")}</span>
           </div>
         )}
       </div>

@@ -1,17 +1,19 @@
+import { getT } from "@/features/i18n/server";
 import { Suspense } from "react";
 import { InfiniteMatchesClient } from "@/features/session/components/InfiniteMatchesClient";
 import { MatchResultsPageSkeleton } from "@/features/session/components/skeletons/MatchResultsPageSkeleton";
 
-export default function InfiniteMatchesPage() {
+export default async function InfiniteMatchesPage() {
+  const t = await getT();
   return (
     <Suspense
       fallback={
         <MatchResultsPageSkeleton
           backHref="/infinite"
-          backLabel="← Infinite"
-          eyebrow="Infinite mode"
-          title="Results"
-          subtitle="Your latest swipe session."
+          backLabel={t("results.backInfinite")}
+          eyebrow={t("history.eyebrowInfinite")}
+          title={t("results.title")}
+          subtitle={t("results.subtitleLatest")}
         />
       }
     >

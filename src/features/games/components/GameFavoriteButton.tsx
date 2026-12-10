@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import StarIcon from "@/assets/icons/star.svg";
 import StarOutlineIcon from "@/assets/icons/star-outline.svg";
+import { useT } from "@/features/i18n";
 import {
   isFavoriteGame,
   toggleFavoriteGame,
@@ -20,6 +21,7 @@ export function GameFavoriteButton({
   className,
   size = 14,
 }: Props) {
+  const t = useT();
   const [favorite, setFavorite] = useState(false);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function GameFavoriteButton({
       type="button"
       className={`${styles.root} ${favorite ? styles.on : ""} ${className ?? ""}`}
       aria-pressed={favorite}
-      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+      aria-label={favorite ? t("game.removeFavorite") : t("game.addFavorite")}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
