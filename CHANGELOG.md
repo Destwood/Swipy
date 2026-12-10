@@ -12,6 +12,21 @@ How to use:
 
 ## [Unreleased]
 
+### Added
+
+- **Movies, Custom and Tier lists** tabs next to Games (first version): Movies shows a labelled static sample list, Custom stores your own games and movies in this browser, Tier lists ranks items from S to D and saves locally
+- The game hover preview now **rotates screenshots automatically**
+
+### Changed
+
+- Fast short flicks now swipe the card, not only long drags
+
+### Fixed
+
+- **Lobby** chip on the swipe screen no longer bounces back to the cards; the lobby has a **Back to swiping** button
+- The infinite **Matches** popover no longer flashes the previous list on reopen and shows a placeholder instead of a raw id
+- Games page shows the loading skeleton immediately instead of a blank gap
+
 ## [0.6.0] - 2026-11-17
 
 Steam account linking, a deck builder that reuses the library, and solo deck results.

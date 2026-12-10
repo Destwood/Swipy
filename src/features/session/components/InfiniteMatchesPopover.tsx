@@ -46,13 +46,21 @@ export function InfiniteMatchesPopover({
   const [session, setSession] = useState<InfiniteSessionState | null>(null);
   const [games, setGames] = useState<Record<string, Game>>({});
   const [busy, setBusy] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSession(null);
+      setGames({});
+      setSettled(false);
+      return;
+    }
+    setSettled(false);
     const current = readInfiniteSession();
     setSession(current);
     if (!current?.votes.length) {
       setGames({});
+      setSettled(true);
       return;
     }
     const ids = current.votes.map((vote) => vote.gameId);
@@ -63,14 +71,20 @@ export function InfiniteMatchesPopover({
     }
     setGames(known);
     const missing = ids.filter((id) => !known[id]);
-    if (missing.length === 0) return;
-    void ensureGamesInLibrary(missing).then((list) => {
-      setGames((prev) => {
-        const map = { ...prev };
-        for (const game of list) map[game.id] = game;
-        return map;
-      });
-    });
+    if (missing.length === 0) {
+      setSettled(true);
+      return;
+    }
+    void ensureGamesInLibrary(missing)
+      .then((list) => {
+        setGames((prev) => {
+          const map = { ...prev };
+          for (const game of list) map[game.id] = game;
+          return map;
+        });
+      })
+      .catch(() => undefined)
+      .finally(() => setSettled(true));
   }, [open]);
 
   useEffect(() => {
@@ -148,14 +162,21 @@ export function InfiniteMatchesPopover({
                 >
                   {vote.value === "like" ? "Like" : "Skip"}
                 </span>
-                <span className={styles.gameTitle}>
-                  {game?.title ?? vote.gameId}
-                </span>
+                {game || settled ? (
+                  <span className={styles.gameTitle}>
+                    {game?.title ?? "Unknown game"}
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden
+                    className={`${styles.gameTitle} ${styles.titlePlaceholder} sw-shimmer`}
+                  />
+                )}
                 <button
                   type="button"
                   className={styles.requeueBtn}
                   title="Return to swipe list"
-                  aria-label={`Return ${game?.title ?? vote.gameId} to swipe list`}
+                  aria-label={`Return ${game?.title ?? "game"} to swipe list`}
                   onClick={() => handleRequeue(vote.gameId)}
                 >
                   <ChevronLeftIcon className={styles.requeueIcon} aria-hidden />

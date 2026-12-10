@@ -141,7 +141,8 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
       needsJoin ||
       gamesOpen ||
       sessionStatus !== "swiping" ||
-      navigatedToDeck.current
+      navigatedToDeck.current ||
+      new URLSearchParams(window.location.search).has("stay")
     ) {
       return;
     }
@@ -340,7 +341,11 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
               </div>
 
               <div className={styles.actions}>
-                {isHost ? (
+                {sessionStatus === "swiping" ? (
+                  <Button href="/session/deck" variant={ButtonVariant.Accent}>
+                    Back to swiping
+                  </Button>
+                ) : isHost ? (
                   <Button
                     type="button"
                     onClick={() => void onStart()}
@@ -351,9 +356,7 @@ export function SessionLobbyClient({ code: rawCode }: Props) {
                   </Button>
                 ) : (
                   <p className={styles.waitingText}>
-                    {sessionStatus === "swiping"
-                      ? "Session started"
-                      : "Waiting for host to start…"}
+                    Waiting for host to start…
                   </p>
                 )}
               </div>

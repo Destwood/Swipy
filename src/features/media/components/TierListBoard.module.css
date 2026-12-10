@@ -1,0 +1,49 @@
+@reference "../../../app/globals.css";
+
+.hint {
+  @apply mb-5 font-body text-sm text-sw-muted;
+}
+
+.board {
+  @apply flex flex-col gap-2;
+}
+
+.row {
+  @apply flex min-h-14 items-stretch gap-2 rounded-xl border border-white/[0.06] bg-sw-surface;
+}
+
+.label {
+  @apply flex w-14 shrink-0 cursor-pointer items-center justify-center rounded-l-xl border-0 bg-sw-accent-d font-display text-2xl font-extrabold text-sw-accent transition-colors;
+}
+
+.label:disabled {
+  @apply cursor-default opacity-60;
+}
+
+.label:not(:disabled):hover {
+  @apply bg-sw-accent text-sw-bg;
+}
+
+.items {
+  @apply flex min-w-0 flex-1 flex-wrap content-start gap-1.5 p-2;
+}
+
+.chip {
+  @apply cursor-pointer rounded-lg border border-white/[0.08] bg-sw-surface2 px-3 py-1.5 font-body text-sm text-sw-text transition-colors hover:border-white/20;
+}
+
+.chipActive {
+  @apply border-sw-accent bg-sw-accent-d text-sw-accent;
+}
+
+.poolHead {
+  @apply mt-8 mb-2 flex items-center justify-between gap-3;
+}
+
+.poolTitle {
+  @apply font-display text-lg font-bold text-sw-text;
+}
+
+.clear {
+  @apply cursor-pointer rounded-lg border border-white/[0.08] bg-transparent px-3 py-1.5 font-body text-xs text-sw-muted hover:text-sw-text disabled:cursor-default disabled:opacity-50;
+}

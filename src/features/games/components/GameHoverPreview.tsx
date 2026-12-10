@@ -22,6 +22,7 @@ import styles from "./GameHoverPreview.module.css";
 
 const SHOW_DELAY_MS = 260;
 const HIDE_DELAY_MS = 220;
+const AUTO_ROTATE_MS = 1800;
 
 type Props = {
   game: Game;
@@ -99,7 +100,10 @@ export function GameHoverPreview({
   const scheduleShow = useCallback(() => {
     if (!canHoverPreview() || galleryOpen) return;
     clearTimers();
-    showTimer.current = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    showTimer.current = window.setTimeout(() => {
+      setIndex(0);
+      setOpen(true);
+    }, SHOW_DELAY_MS);
   }, [clearTimers, galleryOpen]);
 
   const scheduleHide = useCallback(() => {
@@ -172,6 +176,13 @@ export function GameHoverPreview({
       window.removeEventListener("scroll", onScroll, true);
     };
   }, [open, place, index, galleryOpen]);
+
+  useEffect(() => {
+    if (!open || galleryOpen || images.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => step(1), AUTO_ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, galleryOpen, images.length, index, step]);
 
   useEffect(() => {
     if (!open || galleryOpen) return;

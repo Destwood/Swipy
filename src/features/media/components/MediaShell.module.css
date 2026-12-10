@@ -1,0 +1,36 @@
+@reference "../../../app/globals.css";
+
+.root {
+  @apply flex h-full min-h-0 flex-1 flex-col bg-sw-bg;
+}
+
+.tabs {
+  @apply flex shrink-0 gap-1 border-b border-white/[0.06] px-[var(--sw-page-pad-x)] py-2;
+}
+
+.tab {
+  @apply rounded-lg px-3.5 py-1.5 font-body text-sm text-sw-muted no-underline transition-colors duration-150 hover:text-sw-text;
+}
+
+.tabActive {
+  @apply bg-sw-accent-d font-semibold text-sw-accent hover:text-sw-accent;
+}
+
+.content {
+  @apply min-h-0 flex-1 overflow-y-auto;
+}
+
+.inner {
+  @apply mx-auto max-w-[1100px] pb-16;
+  padding-inline: var(--sw-page-pad-x);
+  padding-top: var(--sw-page-pad-y);
+}
+
+.title {
+  @apply font-display font-extrabold tracking-[-0.02em] text-sw-text;
+  font-size: var(--sw-title);
+}
+
+.subtitle {
+  @apply mt-1 mb-6 font-body text-sm text-sw-muted;
+}
