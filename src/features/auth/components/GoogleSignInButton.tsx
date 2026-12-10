@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useT } from "@/features/i18n";
 import {
   oauthCallbackUrl,
   safeNextPath,
@@ -9,6 +10,7 @@ import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 import styles from "./GoogleSignInButton.module.css";
 
 export function GoogleSignInButton() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -34,7 +36,7 @@ export function GoogleSignInButton() {
   return (
     <button type="button" onClick={() => void signIn()} className={styles.button}>
       <GoogleMark className={styles.mark} />
-      Continue with Google
+      {t("auth.continueWithGoogle")}
     </button>
   );
 }

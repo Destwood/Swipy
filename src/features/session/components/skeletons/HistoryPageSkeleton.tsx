@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
 import { PageBackLink } from "@/shared/ui/PageBackLink";
 import { HistoryRowSkeleton } from "./HistoryRowSkeleton";
@@ -22,6 +23,7 @@ export function HistoryPageSkeleton({
   subtitle,
   rows = 5,
 }: Props) {
+  const t = useT();
   return (
     <div className={pageStyles.root}>
       <AppTopBar />
@@ -36,7 +38,7 @@ export function HistoryPageSkeleton({
           <ul
             className={pageStyles.list}
             aria-busy="true"
-            aria-label="Loading history"
+            aria-label={t("history.loading")}
           >
             {Array.from({ length: rows }, (_, i) => (
               <HistoryRowSkeleton key={`sk-${i}`} />

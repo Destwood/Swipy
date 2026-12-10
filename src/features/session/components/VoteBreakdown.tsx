@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { GameVoter } from "@/features/session/lib/match-results";
@@ -21,6 +22,7 @@ function canHoverTip() {
 }
 
 export function VoteBreakdown({ voters, likes, members }: Props) {
+  const t = useT();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const showTimer = useRef(0);
@@ -112,7 +114,7 @@ export function VoteBreakdown({ voters, likes, members }: Props) {
     <span
       ref={anchorRef}
       className={styles.anchor}
-      aria-label={`${likes} of ${members} liked`}
+      aria-label={t("results.likedOfAria", { likes, members })}
       onMouseEnter={scheduleShow}
       onMouseLeave={scheduleHide}
     >
@@ -132,7 +134,7 @@ export function VoteBreakdown({ voters, likes, members }: Props) {
         </span>
       ) : null}
       <span className={styles.count}>
-        {likes}/{members} liked
+        {t("results.likedOf", { likes, members })}
       </span>
       {open && hasTip
         ? createPortal(
@@ -144,9 +146,9 @@ export function VoteBreakdown({ voters, likes, members }: Props) {
               onMouseEnter={clearTimers}
               onMouseLeave={scheduleHide}
             >
-              {group("Liked", liked, false)}
-              {group("Skipped", skipped, true)}
-              {group("Waiting", waiting, true)}
+              {group(t("results.liked"), liked, false)}
+              {group(t("results.skipped"), skipped, true)}
+              {group(t("results.waiting"), waiting, true)}
             </div>,
             document.body,
           )

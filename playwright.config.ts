@@ -9,7 +9,9 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: `http://localhost:${port}`,
-    channel: "msedge",
+    ...(process.env.E2E_CHROMIUM_PATH
+      ? { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH } }
+      : { channel: "msedge" }),
     trace: "retain-on-failure",
   },
   webServer: {

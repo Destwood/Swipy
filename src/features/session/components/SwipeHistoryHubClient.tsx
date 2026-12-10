@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/features/i18n";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
 import { HistoryPageSkeleton } from "@/features/session/components/skeletons/HistoryPageSkeleton";
 import { hydrateSeedGamesFromIgdb } from "@/features/games/lib/game-library";
@@ -38,6 +39,7 @@ import { toast } from "@/shared/ui/toast";
 import styles from "@/features/session/components/SwipeHistoryClient.module.css";
 
 export function SwipeHistoryHubClient() {
+  const t = useT();
   const router = useRouter();
   const [items, setItems] = useState<HistoryListItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -108,9 +110,9 @@ export function SwipeHistoryHubClient() {
   async function shareItem(item: HistoryListItem) {
     try {
       await navigator.clipboard.writeText(buildHistoryShareUrl(item));
-      toast("Link copied");
+      toast(t("history.linkCopied"));
     } catch {
-      toast("Could not copy link");
+      toast(t("history.copyFailed"));
     }
   }
 
@@ -128,7 +130,7 @@ export function SwipeHistoryHubClient() {
             row.id === item.id ? { ...row, deckId: deck.id } : row,
           ),
         );
-        toast(`Deck "${deck.name}" created`);
+        toast(t("history.deckCreated", { name: deck.name }));
         router.push(`/decks/${encodeURIComponent(deck.id)}`);
         return;
       }
@@ -143,10 +145,10 @@ export function SwipeHistoryHubClient() {
           row.id === item.id ? { ...row, deckId: deck.id } : row,
         ),
       );
-      toast(`Deck "${deck.name}" created`);
+      toast(t("history.deckCreated", { name: deck.name }));
       router.push(`/decks/${encodeURIComponent(deck.id)}`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Could not create deck.");
+      toast(e instanceof Error ? e.message : t("history.createFailed"));
     } finally {
       setBusyId(null);
     }
@@ -162,9 +164,9 @@ export function SwipeHistoryHubClient() {
         patchInfiniteSession({ clearFinishedHistory: true });
       }
       setItems((prev) => prev.filter((row) => row.id !== item.id));
-      toast("Removed from history");
+      toast(t("history.removed"));
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Could not delete session.");
+      toast(e instanceof Error ? e.message : t("history.deleteFailed"));
     } finally {
       setBusyId(null);
     }
@@ -174,10 +176,10 @@ export function SwipeHistoryHubClient() {
     return (
       <HistoryPageSkeleton
         backHref="/"
-        backLabel="← Home"
-        eyebrow="Swipy"
-        title="Swipe history"
-        subtitle="Solo infinite runs and multiplayer sessions — newest first."
+        backLabel={t("history.backHome")}
+        eyebrow={t("history.eyebrowSwipy")}
+        title={t("history.title")}
+        subtitle={t("history.subtitleHub")}
       />
     );
   }
@@ -188,19 +190,18 @@ export function SwipeHistoryHubClient() {
 
       <div className={styles.scroll}>
         <div className={styles.page}>
-          <PageBackLink href="/">← Home</PageBackLink>
+          <PageBackLink href="/">{t("history.backHome")}</PageBackLink>
           <div className={styles.header}>
-            <p className={styles.eyebrow}>Swipy</p>
-            <h1 className={styles.title}>Swipe history</h1>
+            <p className={styles.eyebrow}>{t("history.eyebrowSwipy")}</p>
+            <h1 className={styles.title}>{t("history.title")}</h1>
             <p className={styles.subtitle}>
-              Solo infinite runs and multiplayer sessions — newest first.
+              {t("history.subtitleHub")}
             </p>
           </div>
 
           {items.length === 0 ? (
             <p className={styles.empty}>
-              No history yet. Finish an infinite session while signed in, or join
-              a friends session.
+              {t("history.emptyHub")}
             </p>
           ) : (
             <HistoryGroupedList

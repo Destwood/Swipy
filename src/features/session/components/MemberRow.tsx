@@ -1,14 +1,18 @@
+"use client";
+
+import { useT, type MessageKey } from "@/features/i18n";
 import type { SessionMember } from "@/features/session/data/session";
 import styles from "./MemberRow.module.css";
 
-const STATUS_LABEL: Record<SessionMember["status"], string> = {
-  ready: "Ready",
-  waiting: "Joining…",
-  swiping: "Swiping",
-  done: "Done",
+const STATUS_LABEL: Record<SessionMember["status"], MessageKey> = {
+  ready: "lobby.status.ready",
+  waiting: "lobby.status.waiting",
+  swiping: "lobby.status.swiping",
+  done: "lobby.status.done",
 };
 
 export function MemberRow({ member }: { member: SessionMember }) {
+  const t = useT();
   return (
     <li className={styles.row}>
       <div
@@ -21,10 +25,10 @@ export function MemberRow({ member }: { member: SessionMember }) {
         <div className={styles.nameRow}>
           <span className={styles.name}>{member.name}</span>
           {member.role === "host" && (
-            <span className={styles.hostBadge}>Host</span>
+            <span className={styles.hostBadge}>{t("lobby.hostBadge")}</span>
           )}
         </div>
-        <span className={styles.status}>{STATUS_LABEL[member.status]}</span>
+        <span className={styles.status}>{t(STATUS_LABEL[member.status])}</span>
       </div>
       <span
         className={`${styles.statusDot} ${

@@ -1,3 +1,4 @@
+import { useT } from "@/features/i18n";
 import { useSteamPrices } from "@/features/games/lib/use-steam-prices";
 import styles from "./GamePriceBadge.module.css";
 
@@ -12,6 +13,7 @@ export function GamePriceBadge({
   size = "xs",
   variant = "tag",
 }: Props) {
+  const t = useT();
   const prices = useSteamPrices(appId ? [appId] : []);
   const price = appId ? (prices[appId] ?? null) : null;
   if (!price) return null;
@@ -20,7 +22,7 @@ export function GamePriceBadge({
     if (price.free) {
       return (
         <span data-price-badge className={`${styles.buy} ${styles.free}`}>
-          Free
+          {t("game.free")}
         </span>
       );
     }
@@ -45,7 +47,7 @@ export function GamePriceBadge({
         data-price-badge
         className={`${styles.tag} ${styles[size]} ${styles.free}`}
       >
-        Free
+        {t("game.free")}
       </span>
     );
   }

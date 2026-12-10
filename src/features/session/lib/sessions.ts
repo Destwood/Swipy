@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import { getDeckById } from "@/features/decks/lib/deck-store";
 import { createGuestDataClient } from "@/shared/supabase/client";
 import type { VoteValue } from "@/shared/supabase/database.types";
@@ -32,7 +33,7 @@ export async function createGuestSession(input: {
 
   const deck = await getDeckById(input.deckId);
   if (!deck || deck.gameIds.length === 0) {
-    throw new Error("Pick a deck with at least one game.");
+    throw new Error(tc("lobby.errors.pickDeck"));
   }
 
   let session: DbSession | null = null;
@@ -61,14 +62,14 @@ export async function createGuestSession(input: {
       break;
     }
 
-    lastError = error?.message ?? "Failed to create session";
+    lastError = error?.message ?? tc("lobby.errors.createSession");
     if (!isUniqueCodeConflict(error?.message)) {
       throw new Error(lastError);
     }
   }
 
   if (!session) {
-    throw new Error(lastError ?? "Failed to create session");
+    throw new Error(lastError ?? tc("lobby.errors.createSession"));
   }
 
   const { error: gamesError } = await supabase.from("session_games").insert(
@@ -87,7 +88,7 @@ export async function createGuestSession(input: {
     .from("session_members")
     .insert({
       session_id: session.id,
-      display_name: input.displayName.trim() || "Host",
+      display_name: input.displayName.trim() || tc("lobby.host"),
       guest_token: guestToken,
       is_host: true,
       status: "ready",
@@ -97,7 +98,7 @@ export async function createGuestSession(input: {
 
   if (memberError || !member) {
     await supabase.from("sessions").delete().eq("id", session.id);
-    throw new Error(memberError?.message ?? "Failed to create host member");
+    throw new Error(memberError?.message ?? tc("lobby.errors.createHost"));
   }
 
   const active: ActiveSession = {
@@ -127,7 +128,7 @@ export async function joinGuestSession(input: {
     .maybeSingle();
 
   if (sessionError) throw new Error(sessionError.message);
-  if (!session) throw new Error("Session not found. Check the code.");
+  if (!session) throw new Error(tc("lobby.errors.notFoundCode"));
 
   const cached = getMembershipByCode(code);
   if (cached && cached.sessionId === session.id) {
@@ -150,7 +151,7 @@ export async function joinGuestSession(input: {
     .from("session_members")
     .insert({
       session_id: session.id,
-      display_name: input.displayName.trim() || "Guest",
+      display_name: input.displayName.trim() || tc("lobby.guest"),
       guest_token: guestToken,
       is_host: false,
       status: "ready",
@@ -159,7 +160,7 @@ export async function joinGuestSession(input: {
     .single();
 
   if (memberError || !created) {
-    throw new Error(memberError?.message ?? "Failed to join session");
+    throw new Error(memberError?.message ?? tc("lobby.errors.joinSession"));
   }
 
   const active: ActiveSession = {
@@ -207,7 +208,7 @@ export async function fetchSession(sessionId: string): Promise<DbSession> {
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("Session not found");
+  if (!data) throw new Error(tc("lobby.errors.notFound"));
   return data;
 }
 

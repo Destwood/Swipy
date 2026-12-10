@@ -1,0 +1,13 @@
+@reference "../../app/globals.css";
+
+.root {
+  @apply flex h-8 shrink-0 items-center rounded-lg border border-white/[0.08] p-0.5;
+}
+
+.option {
+  @apply flex h-full min-w-6 sm:min-w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent px-1 font-mono sm:px-1.5 text-[11px] font-medium tracking-wide text-white/45 transition-colors hover:text-sw-text focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sw-accent;
+}
+
+.active {
+  @apply bg-sw-accent-d text-sw-accent hover:text-sw-accent;
+}

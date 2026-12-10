@@ -5,5 +5,5 @@
 }
 
 .bar {
-  @apply font-display text-[20px] font-extrabold leading-none tracking-[-0.02em] text-sw-text select-none;
+  @apply font-display text-[17px] font-extrabold leading-none tracking-[-0.02em] sm:text-[20px] text-sw-text select-none;
 }

@@ -11,9 +11,11 @@ import {
   setExtraFilterParams,
   yearRangeLabel,
   type ExtraFilters,
+  type LabeledOption,
 } from "@/features/games/lib/catalog-filters";
 import { IGNORE_GENRE_OPTIONS } from "@/features/games/lib/ignore-list";
-import { gameHasGenre } from "@/features/games/lib/genre-label";
+import { gameHasGenre, genreDisplayLabel } from "@/features/games/lib/genre-label";
+import type { Translate } from "@/features/i18n";
 
 export type InfiniteFilterState = {
   genres: string[];
@@ -198,60 +200,59 @@ export function filtersToKey(filters: InfiniteFilterState): string {
   });
 }
 
-function optionLabel(
-  options: readonly { value: string; label: string }[],
+export function optionLabel(
+  t: Translate,
+  options: readonly LabeledOption[],
   value: string,
 ): string {
-  return options.find((option) => option.value === value)?.label ?? value;
+  const option = options.find((item) => item.value === value);
+  return option ? t(option.labelKey) : value;
 }
 
-function extraLabelParts(extra: ExtraFilters): string[] {
+function extraLabelParts(t: Translate, extra: ExtraFilters): string[] {
   const parts: string[] = [];
   for (const value of extra.multi) {
-    parts.push(optionLabel(CATALOG_FILTER_OPTIONS.multi, value));
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.multi, value));
   }
   for (const value of extra.vibe) {
-    parts.push(optionLabel(CATALOG_FILTER_OPTIONS.vibes, value));
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.vibes, value));
   }
   if (isPriceRangeActive(extra)) {
-    parts.push(priceRangeLabel(extra.priceMin, extra.priceMax));
+    parts.push(priceRangeLabel(t, extra.priceMin, extra.priceMax));
   }
-  if (extra.onSale) parts.push("On sale");
+  if (extra.onSale) parts.push(t("catalog.chips.onSale"));
   if (extra.reviews !== "any") {
-    parts.push(optionLabel(CATALOG_FILTER_OPTIONS.reviews, extra.reviews));
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.reviews, extra.reviews));
   }
   if (extra.era === "range") {
     parts.push(yearRangeLabel(extra.yearMin, extra.yearMax));
   } else if (extra.era === "recent") {
-    parts.push("New & upcoming");
+    parts.push(t("catalog.chips.newUpcoming"));
   } else if (extra.era !== "any") {
-    parts.push(optionLabel(CATALOG_FILTER_OPTIONS.eras, extra.era));
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.eras, extra.era));
   }
-  if (extra.demo) parts.push("Has demo");
-  if (extra.deck) parts.push("Steam Deck");
+  if (extra.demo) parts.push(t("catalog.chips.hasDemo"));
+  if (extra.deck) parts.push(t("catalog.chips.steamDeck"));
   return parts;
 }
 
-export function infiniteFilterLabel(filters: InfiniteFilterState): string | null {
+export function infiniteFilterLabel(
+  t: Translate,
+  filters: InfiniteFilterState,
+): string | null {
   if (!infiniteFiltersActive(filters)) return null;
   const parts: string[] = [];
   if (filters.mode !== "All") {
-    const mode = CATALOG_FILTER_OPTIONS.modes.find(
-      (item) => item.value === filters.mode,
-    );
-    parts.push(mode?.label ?? filters.mode);
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.modes, filters.mode));
   }
   if (filters.players !== "All") {
-    const players = CATALOG_FILTER_OPTIONS.players.find(
-      (item) => item.value === filters.players,
-    );
-    parts.push(players?.label ?? filters.players);
+    parts.push(optionLabel(t, CATALOG_FILTER_OPTIONS.players, filters.players));
   }
   parts.push(...filters.platforms);
-  if (filters.crossplayOnly) parts.push("Crossplay");
-  if (filters.skipSeen) parts.push("Skip viewed");
-  parts.push(...extraLabelParts(filters.extra));
-  parts.push(...filters.genres);
+  if (filters.crossplayOnly) parts.push(t("catalog.chips.crossplay"));
+  if (filters.skipSeen) parts.push(t("catalog.chips.skipViewed"));
+  parts.push(...extraLabelParts(t, filters.extra));
+  parts.push(...filters.genres.map((genre) => genreDisplayLabel(t, genre)));
   return parts.join(" · ");
 }
 

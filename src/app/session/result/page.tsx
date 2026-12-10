@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/features/i18n";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
@@ -19,6 +21,7 @@ import styles from "./page.module.css";
 const RESULT_GAME_KEY = "swipy.resultGameId";
 
 export default function SessionResultPage() {
+  const t = useT();
   const [game, setGame] = useState<Game | null>(null);
   const [members, setMembers] = useState<SessionMember[]>([]);
   const [ready, setReady] = useState(false);
@@ -44,8 +47,8 @@ export default function SessionResultPage() {
       <div className={styles.root}>
         <AppTopBar />
         <div className={styles.content}>
-          <p className={styles.eyebrow}>Tonight we play</p>
-          <h1 className={styles.title}>Loading…</h1>
+          <p className={styles.eyebrow}>{t("results.pickResult.eyebrow")}</p>
+          <h1 className={styles.title}>{t("results.pickResult.loading")}</h1>
         </div>
       </div>
     );
@@ -56,11 +59,11 @@ export default function SessionResultPage() {
       <div className={styles.root}>
         <AppTopBar />
         <div className={styles.content}>
-          <p className={styles.eyebrow}>Tonight we play</p>
-          <h1 className={styles.title}>No game picked yet</h1>
+          <p className={styles.eyebrow}>{t("results.pickResult.eyebrow")}</p>
+          <h1 className={styles.title}>{t("results.pickResult.noGame")}</h1>
           <div className={styles.actions}>
             <Button href="/session/matches" variant={ButtonVariant.Accent}>
-              Back to matches
+              {t("results.pickResult.backToMatches")}
             </Button>
           </div>
         </div>
@@ -86,13 +89,13 @@ export default function SessionResultPage() {
       <AppTopBar />
 
       <div className={styles.content}>
-        <p className={styles.eyebrow}>Tonight we play</p>
+        <p className={styles.eyebrow}>{t("results.pickResult.eyebrow")}</p>
 
         <div className={styles.gameCard}>
           <div className={styles.cover}>
             <Image
               src={game.image}
-              alt={`${game.title} cover`}
+              alt={t("game.coverAlt", { title: game.title })}
               fill
               className={styles.coverImage}
               sizes="112px"
@@ -109,13 +112,13 @@ export default function SessionResultPage() {
             </p>
             <div className={styles.genres}>
               {game.genres.map((g, i) => (
-                <GenreTag key={g} label={g} accent={i === 0} />
+                <GenreTag key={g} label={genreDisplayLabel(t, g)} accent={i === 0} />
               ))}
             </div>
             <p className={styles.matchNote}>
               {members.length > 0
-                ? `Matched with ${members.length} ${members.length === 1 ? "player" : "players"}`
-                : "Picked from your matches"}
+                ? t("results.pickResult.matchedWith", { count: members.length })
+                : t("results.pickResult.fromMatches")}
             </p>
           </div>
         </div>
@@ -135,10 +138,10 @@ export default function SessionResultPage() {
 
         <div className={styles.actions}>
           <Button href="/session/matches" variant={ButtonVariant.Dark}>
-            Back to matches
+            {t("results.pickResult.backToMatches")}
           </Button>
           <Button href="/" variant={ButtonVariant.Accent}>
-            Done
+            {t("results.pickResult.done")}
           </Button>
         </div>
       </div>

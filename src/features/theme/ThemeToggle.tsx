@@ -1,14 +1,16 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { THEME_SWITCH_ENABLED } from "./theme-script";
 import { useTheme } from "./theme";
 import styles from "./ThemeToggle.module.css";
 
 export function ThemeToggle() {
+  const t = useT();
   const { theme, toggle } = useTheme();
   if (!THEME_SWITCH_ENABLED) return null;
   const toLight = theme === "dark";
-  const label = toLight ? "Switch to light theme" : "Switch to dark theme";
+  const label = toLight ? t("theme.toLight") : t("theme.toDark");
 
   return (
     <button

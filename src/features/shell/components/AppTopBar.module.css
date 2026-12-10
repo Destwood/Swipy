@@ -1,12 +1,12 @@
 @reference "../../../app/globals.css";
 
 .root {
-  @apply relative z-40 flex shrink-0 items-center justify-between border-b border-white/[0.06] bg-sw-bg/80 px-4 backdrop-blur-[12px] sm:px-8;
+  @apply relative z-40 flex shrink-0 items-center justify-between border-b border-white/[0.06] bg-sw-bg/80 px-3 backdrop-blur-[12px] sm:px-8;
   height: var(--sw-topbar-h);
 }
 
 .left {
-  @apply flex min-w-0 items-center gap-5 sm:gap-8;
+  @apply flex min-w-0 items-center gap-1.5 overflow-hidden sm:gap-8;
 }
 
 .nav {
@@ -14,7 +14,7 @@
 }
 
 .navLink {
-  @apply rounded-lg px-2.5 py-1.5 font-body text-sm tracking-[-0.01em] text-white/35 no-underline transition-colors hover:text-sw-text;
+  @apply rounded-lg px-1 py-1.5 font-body text-sm tracking-[-0.01em] sm:px-2.5 text-white/35 no-underline transition-colors hover:text-sw-text;
 }
 
 .navLinkActive {
@@ -22,11 +22,15 @@
 }
 
 .right {
-  @apply flex shrink-0 items-center gap-3;
+  @apply flex shrink-0 items-center gap-1.5 sm:gap-3;
 }
 
 .likedLink {
-  @apply flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-sw-gold/70 transition-colors hover:text-sw-gold;
+  @apply flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm text-sw-gold/70 sm:px-2.5 transition-colors hover:text-sw-gold;
+}
+
+.likedLabel {
+  @apply hidden sm:inline;
 }
 
 .likedIcon {

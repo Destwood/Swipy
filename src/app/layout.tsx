@@ -4,6 +4,8 @@ import { Bricolage_Grotesque, DM_Sans, DM_Mono } from "next/font/google";
 import { Grain } from "@/features/shell/components/Grain";
 import { CustomCursor } from "@/features/custom-cursor";
 import { SteamBackgroundSync } from "@/features/steam/components/SteamBackgroundSync";
+import { I18nProvider } from "@/features/i18n";
+import { getLocale, getT } from "@/features/i18n/server";
 import { THEME_INIT_SCRIPT } from "@/features/theme/theme-script";
 import { ToastHost } from "@/shared/ui/ToastHost";
 import "./globals.css";
@@ -27,19 +29,27 @@ const dmMono = DM_Mono({
   weight: ["400", "500"],
 });
 
-export const metadata: Metadata = {
-  title: "Swipy",
-  description: "Swipe games. Keep what you love.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: {
+      default: t("meta.title"),
+      template: `%s | ${t("meta.title")}`,
+    },
+    description: t("meta.description"),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={`${bricolage.variable} ${dmSans.variable} ${dmMono.variable} ${styles.html}`}
     >
@@ -47,11 +57,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className={styles.body}>
-        <Grain />
-        <CustomCursor />
-        <div className={styles.main}>{children}</div>
-        <ToastHost />
-        <SteamBackgroundSync />
+        <I18nProvider initialLocale={locale}>
+          <Grain />
+          <CustomCursor />
+          <div className={styles.main}>{children}</div>
+          <ToastHost />
+          <SteamBackgroundSync />
+        </I18nProvider>
         <Analytics />
       </body>
     </html>

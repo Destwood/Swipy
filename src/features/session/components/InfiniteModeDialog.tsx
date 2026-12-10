@@ -4,6 +4,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { RangeSlider } from "@/app/library/RangeSlider";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
+import { useT, type MessageKey } from "@/features/i18n";
 import { getSignedInUserId } from "@/features/decks/lib/account-decks";
 import {
   CATALOG_FILTER_OPTIONS,
@@ -17,6 +19,7 @@ import {
   priceRangeLabel,
   yearRangeLabel,
   type ExtraFilters,
+  type LabeledOption,
 } from "@/features/games/lib/catalog-filters";
 import {
   EMPTY_INFINITE_FILTERS,
@@ -45,11 +48,11 @@ import { FilterAccordion } from "@/shared/ui/FilterAccordion";
 import { FilterChip } from "@/shared/ui/FilterChip";
 import styles from "./InfiniteModeDialog.module.css";
 
-const STEAM_MODE_LABEL: Record<SteamLibraryMode, string> = {
-  all: "All games",
-  "hide-owned": "Hide games I own",
-  "only-owned": "Only games I own",
-  "only-wishlist": "Only my wishlist",
+const STEAM_MODE_LABEL: Record<SteamLibraryMode, MessageKey> = {
+  all: "catalog.panel.steamAll",
+  "hide-owned": "account.integrations.modeHideOwned",
+  "only-owned": "account.integrations.modeOnlyOwned",
+  "only-wishlist": "account.integrations.modeOnlyWishlist",
 };
 
 type Props = {
@@ -69,6 +72,7 @@ function toggleMode(current: string, next: string): string {
 }
 
 export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
+  const t = useT();
   const router = useRouter();
   const steam = useSteamConnection();
   const titleId = useId();
@@ -94,68 +98,78 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
   }
 
   const extra = draft.extra;
+  const anyLabel = t("catalog.any");
   const optionLabels = (
-    options: readonly { value: string; label: string }[],
+    options: readonly LabeledOption[],
     values: readonly string[],
   ) =>
     values
-      .map((value) => options.find((o) => o.value === value)?.label ?? value)
+      .map((value) => {
+        const option = options.find((o) => o.value === value);
+        return option ? t(option.labelKey) : value;
+      })
       .join(", ");
+  const singleLabel = (
+    options: readonly LabeledOption[],
+    value: string,
+  ) => optionLabels(options, [value]);
   const platformSummary =
     [
-      draft.platforms.length > 0 ? draft.platforms.join(", ") : "Any",
-      draft.crossplayOnly ? "Crossplay" : "",
+      draft.platforms.length > 0 ? draft.platforms.join(", ") : anyLabel,
+      draft.crossplayOnly ? t("catalog.chips.crossplay") : "",
     ]
       .filter(Boolean)
-      .join(" · ") || "Any";
+      .join(" · ") || anyLabel;
   const playSummary =
     [
       draft.mode === "All"
         ? ""
-        : (CATALOG_FILTER_OPTIONS.modes.find((m) => m.value === draft.mode)
-            ?.label ?? draft.mode),
+        : singleLabel(CATALOG_FILTER_OPTIONS.modes, draft.mode),
       draft.players === "All"
         ? ""
-        : (CATALOG_FILTER_OPTIONS.players.find((p) => p.value === draft.players)
-            ?.label ?? draft.players),
+        : singleLabel(CATALOG_FILTER_OPTIONS.players, draft.players),
       optionLabels(CATALOG_FILTER_OPTIONS.multi, extra.multi),
     ]
       .filter(Boolean)
-      .join(" · ") || "Any";
-  const genreSummary = draft.genres.length > 0 ? draft.genres.join(", ") : "Any";
+      .join(" · ") || anyLabel;
+  const genreSummary =
+    draft.genres.length > 0
+      ? draft.genres.map((genre) => genreDisplayLabel(t, genre)).join(", ")
+      : anyLabel;
   const moodSummary =
     extra.vibe.length > 0
       ? optionLabels(CATALOG_FILTER_OPTIONS.vibes, extra.vibe)
-      : "Any";
+      : anyLabel;
   const priceSummary =
     [
       isPriceRangeActive(extra)
-        ? priceRangeLabel(extra.priceMin, extra.priceMax)
+        ? priceRangeLabel(t, extra.priceMin, extra.priceMax)
         : "",
-      extra.onSale ? "On sale" : "",
+      extra.onSale ? t("catalog.chips.onSale") : "",
     ]
       .filter(Boolean)
-      .join(" · ") || "Any";
+      .join(" · ") || anyLabel;
   const qualitySummary =
     [
       extra.reviews === "any"
         ? ""
-        : (CATALOG_FILTER_OPTIONS.reviews.find((o) => o.value === extra.reviews)
-            ?.label ?? ""),
-      extra.deck ? "Steam Deck" : "",
+        : singleLabel(CATALOG_FILTER_OPTIONS.reviews, extra.reviews),
+      extra.deck ? t("catalog.chips.steamDeck") : "",
     ]
       .filter(Boolean)
-      .join(" · ") || "Any";
+      .join(" · ") || anyLabel;
   const eraSummary =
     extra.era === "range"
       ? yearRangeLabel(extra.yearMin, extra.yearMax)
       : extra.era === "recent"
-        ? "New & upcoming"
+        ? t("catalog.chips.newUpcoming")
         : extra.era === "any"
-          ? "All time"
-          : (CATALOG_FILTER_OPTIONS.eras.find((o) => o.value === extra.era)
-              ?.label ?? "All time");
-  const releasedSummary = [eraSummary, extra.demo ? "Has demo" : ""]
+          ? t("catalog.eras.any")
+          : singleLabel(CATALOG_FILTER_OPTIONS.eras, extra.era);
+  const releasedSummary = [
+    eraSummary,
+    extra.demo ? t("catalog.chips.hasDemo") : "",
+  ]
     .filter(Boolean)
     .join(" · ");
   const monthActive = extra.era === "month" || extra.era === "recent";
@@ -209,7 +223,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
     }
     writeInfiniteFilters(next);
     const filterKey = filtersToKey(next);
-    const label = infiniteRunLabel(infiniteFilterLabel(next));
+    const label = infiniteRunLabel(infiniteFilterLabel(t, next));
     setStarting(true);
     try {
       const previous = readInfiniteSession();
@@ -248,14 +262,14 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
       >
         <div className={styles.header}>
           <h2 id={titleId} className={styles.title}>
-            {onApply ? "Change games" : "Infinite mode"}
+            {onApply ? t("catalog.infinite.changeGames") : t("home.infiniteMode")}
           </h2>
           <button
             type="button"
             role="switch"
             aria-checked={draft.skipSeen}
             className={styles.switchRow}
-            title="Hide games you swiped in earlier runs during the last 30 days"
+            title={t("catalog.infinite.skipRecentHint")}
             onClick={() =>
               setDraft((current) => ({
                 ...current,
@@ -263,7 +277,9 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
               }))
             }
           >
-            <span className={styles.switchLabel}>Skip recently viewed</span>
+            <span className={styles.switchLabel}>
+              {t("catalog.infinite.skipRecent")}
+            </span>
             <span
               className={`${styles.switchTrack}${draft.skipSeen ? ` ${styles.switchTrackOn}` : ""}`}
               aria-hidden
@@ -276,8 +292,8 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
         <div className={styles.scroll}>
           {steam.ready && steam.link ? (
             <FilterAccordion
-              title="Steam library"
-              summary={STEAM_MODE_LABEL[steam.mode]}
+              title={t("catalog.panel.steamLibrary")}
+              summary={t(STEAM_MODE_LABEL[steam.mode])}
               defaultOpen
             >
               <div className={styles.chips}>
@@ -287,14 +303,14 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                     active={steam.mode === mode}
                     onClick={() => steam.setMode(mode)}
                   >
-                    {STEAM_MODE_LABEL[mode]}
+                    {t(STEAM_MODE_LABEL[mode])}
                   </FilterChip>
                 ))}
               </div>
             </FilterAccordion>
           ) : null}
           <FilterAccordion
-            title="Platforms"
+            title={t("catalog.infinite.platforms")}
             summary={platformSummary}
             defaultOpen
           >
@@ -323,18 +339,19 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                   }))
                 }
               >
-                Crossplay
+                {t("catalog.chips.crossplay")}
               </FilterChip>
             </div>
             {steamOnly ? null : (
               <p className={styles.note}>
-                Price, reviews, release, mood and Steam Deck filters are
-                available when PC is the only platform selected.
+                {t("catalog.infinite.platformNote")}
               </p>
             )}
           </FilterAccordion>
 
-          <FilterAccordion title="Play" summary={playSummary} defaultOpen>
+          <FilterAccordion
+            title={t("catalog.infinite.play")}
+            summary={playSummary} defaultOpen>
             <div className={styles.chips}>
               {CATALOG_FILTER_OPTIONS.modes.map((mode) => (
                 <FilterChip
@@ -353,7 +370,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                     }));
                   }}
                 >
-                  {mode.label}
+                  {t(mode.labelKey)}
                 </FilterChip>
               ))}
               {showPlayers ? (
@@ -370,7 +387,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                         }))
                       }
                     >
-                      {p.label}
+                      {t(p.labelKey)}
                     </FilterChip>
                   ))}
                 </>
@@ -388,14 +405,17 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                       })
                     }
                   >
-                    {option.label}
+                    {t(option.labelKey)}
                   </FilterChip>
                 ))}
               </div>
             ) : null}
           </FilterAccordion>
 
-          <FilterAccordion title="Genres" summary={genreSummary}>
+          <FilterAccordion
+            title={t("catalog.infinite.genres")}
+            summary={genreSummary}
+          >
             <div className={styles.chips}>
               {genreOptions.map((genre) => (
                 <FilterChip
@@ -408,7 +428,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                     }))
                   }
                 >
-                  {genre}
+                  {genreDisplayLabel(t, genre)}
                 </FilterChip>
               ))}
             </div>
@@ -416,7 +436,10 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
 
           {steamOnly ? (
             <>
-              <FilterAccordion title="Mood" summary={moodSummary}>
+              <FilterAccordion
+                title={t("catalog.infinite.mood")}
+                summary={moodSummary}
+              >
                 <div className={styles.chips}>
                   {CATALOG_FILTER_OPTIONS.vibes.map((option) => (
                     <FilterChip
@@ -428,16 +451,19 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                         })
                       }
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </FilterChip>
                   ))}
                 </div>
               </FilterAccordion>
 
-              <FilterAccordion title="Price" summary={priceSummary}>
+              <FilterAccordion
+                title={t("catalog.infinite.price")}
+                summary={priceSummary}
+              >
                 <RangeSlider
-                  label="Price"
-                  format={priceRangeLabel}
+                  label={t("catalog.infinite.price")}
+                  format={(low, high) => priceRangeLabel(t, low, high)}
                   min={PRICE_MIN}
                   max={PRICE_MAX}
                   step={PRICE_STEP}
@@ -453,12 +479,15 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                     active={draft.extra.onSale}
                     onClick={() => setExtra({ onSale: !draft.extra.onSale })}
                   >
-                    On sale
+                    {t("catalog.chips.onSale")}
                   </FilterChip>
                 </div>
               </FilterAccordion>
 
-              <FilterAccordion title="Quality" summary={qualitySummary}>
+              <FilterAccordion
+                title={t("catalog.infinite.quality")}
+                summary={qualitySummary}
+              >
                 <div className={styles.chips}>
                   {CATALOG_FILTER_OPTIONS.reviews
                     .filter((option) => option.value !== "any")
@@ -475,7 +504,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                           })
                         }
                       >
-                        {option.label}
+                        {t(option.labelKey)}
                       </FilterChip>
                     ))}
                   <span className={styles.divider} aria-hidden />
@@ -483,12 +512,15 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                     active={draft.extra.deck}
                     onClick={() => setExtra({ deck: !draft.extra.deck })}
                   >
-                    Steam Deck
+                    {t("catalog.chips.steamDeck")}
                   </FilterChip>
                 </div>
               </FilterAccordion>
 
-              <FilterAccordion title="Released" summary={releasedSummary}>
+              <FilterAccordion
+                title={t("catalog.infinite.released")}
+                summary={releasedSummary}
+              >
                 <div className={styles.chips}>
                   <FilterChip
                     active={
@@ -504,30 +536,30 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
                       })
                     }
                   >
-                    All time
+                    {t("catalog.eras.any")}
                   </FilterChip>
                   <FilterChip
                     active={monthActive}
                     onClick={() => toggleEra("month")}
                   >
-                    Last month
+                    {t("catalog.eras.month")}
                   </FilterChip>
                   <FilterChip
                     active={upcomingActive}
                     onClick={() => toggleEra("upcoming")}
                   >
-                    Upcoming
+                    {t("catalog.eras.upcoming")}
                   </FilterChip>
                   <span className={styles.divider} aria-hidden />
                   <FilterChip
                     active={draft.extra.demo}
                     onClick={() => setExtra({ demo: !draft.extra.demo })}
                   >
-                    Has demo
+                    {t("catalog.chips.hasDemo")}
                   </FilterChip>
                 </div>
                 <RangeSlider
-                  label="Release year"
+                  label={t("catalog.panel.releaseYear")}
                   format={(low, high) => yearRangeLabel(low, high)}
                   min={YEAR_MIN}
                   max={YEAR_MAX}
@@ -560,7 +592,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
             size={ButtonSize.Sm}
             className={styles.footerButton}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -570,7 +602,7 @@ export function InfiniteModeDialog({ open, onClose, onApply }: Props) {
             size={ButtonSize.Sm}
             className={styles.footerButton}
           >
-            {onApply ? "Apply" : "Start swiping"}
+            {onApply ? t("catalog.infinite.apply") : t("catalog.infinite.start")}
           </Button>
         </div>
       </div>

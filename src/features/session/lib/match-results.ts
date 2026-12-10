@@ -7,15 +7,14 @@ export type AgreementTierKey = "full" | "high" | "mid" | "low";
 
 export type AgreementTier = {
   key: AgreementTierKey;
-  label: string;
   minPct: number;
 };
 
 export const AGREEMENT_TIERS: readonly AgreementTier[] = [
-  { key: "full", label: "100% match", minPct: 100 },
-  { key: "high", label: "75% match", minPct: 75 },
-  { key: "mid", label: "50% match", minPct: 50 },
-  { key: "low", label: "30% match", minPct: 30 },
+  { key: "full", minPct: 100 },
+  { key: "high", minPct: 75 },
+  { key: "mid", minPct: 50 },
+  { key: "low", minPct: 30 },
 ] as const;
 
 export type GameVoter = {

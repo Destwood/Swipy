@@ -12,6 +12,15 @@ How to use:
 
 ## [Unreleased]
 
+### Added
+
+- Ukrainian and English interface. English is the default; the language switcher is in the top bar on every page, also when signed out, and the choice is remembered.
+- Light theme with a switcher next to the logo; the home page keeps its dark hero.
+
+### Changed
+
+- Page titles, errors, empty states and accessibility labels are translated.
+
 ## [0.6.0] - 2026-11-17
 
 Steam account linking, a deck builder that reuses the library, and solo deck results.

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import ArrowRightIcon from "@/assets/icons/arrow-right.svg";
+import { intlLocale, useLocale, useT } from "@/features/i18n";
 import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 import rowStyles from "./HistoryRow.module.css";
 
@@ -16,9 +17,9 @@ export function padCovers(covers: string[]): string[] {
   return next;
 }
 
-export function formatHistoryTime(iso: string) {
+export function formatHistoryTime(iso: string, locale?: string) {
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(iso));
@@ -58,11 +59,13 @@ export function HistoryRow({
   deckId,
   busy = false,
 }: Props) {
+  const t = useT();
+  const { locale } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const mosaic = padCovers(covers);
   const showTransform = Boolean(onTransform);
-  const metaLine = [formatHistoryTime(completedAt), stats].filter(Boolean).join(" · ");
+  const metaLine = [formatHistoryTime(completedAt, intlLocale(locale)), stats].filter(Boolean).join(" · ");
 
   const menuEntries = [
     onShare
@@ -77,7 +80,7 @@ export function HistoryRow({
                 onShare();
               }}
             >
-              Copy link
+              {t("history.copyLink")}
             </button>
           ),
         }
@@ -95,7 +98,7 @@ export function HistoryRow({
                 onTransform?.();
               }}
             >
-              {busy ? "Creating…" : "Transform to deck"}
+              {busy ? t("history.creating") : t("history.transform")}
             </button>
           ),
         }
@@ -109,7 +112,7 @@ export function HistoryRow({
               className={rowStyles.menuItem}
               onClick={() => setMenuOpen(false)}
             >
-              Open deck
+              {t("history.openDeck")}
             </Link>
           ),
         }
@@ -127,7 +130,7 @@ export function HistoryRow({
                 onDelete();
               }}
             >
-              Delete
+              {t("history.delete")}
             </button>
           ),
         }
@@ -154,7 +157,7 @@ export function HistoryRow({
         <Link
           href={openHref}
           className={rowStyles.mosaicLink}
-          aria-label={`Open ${title}`}
+          aria-label={t("history.openNamed", { title })}
           onClick={handleOpen}
         >
           <div className={rowStyles.mosaic}>
@@ -205,7 +208,7 @@ export function HistoryRow({
           variant={ButtonVariant.Soft}
           onClick={onOpen}
         >
-          Open
+          {t("history.open")}
         </Button>
 
         <div className={rowStyles.menuWrap} ref={menuRef}>
@@ -213,7 +216,7 @@ export function HistoryRow({
             type="button"
             variant={ButtonVariant.Dark}
             size={ButtonSize.Sm}
-            aria-label="More"
+            aria-label={t("history.more")}
             aria-expanded={menuOpen}
             className={rowStyles.menuTrigger}
             onClick={() => setMenuOpen((open) => !open)}

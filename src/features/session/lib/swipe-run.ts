@@ -1,3 +1,6 @@
+import { tc } from "@/features/i18n";
+
+const RESULTS_PREFIX_PATTERN = /^(Results|Результати):\s*/i;
 export type SwipeRunMode = "infinite" | "deck";
 export type SwipeVoteValue = "like" | "dislike";
 
@@ -131,23 +134,25 @@ export function buildResultsDeckNameFromHistory(
   label: string,
   completedAt: string,
 ): string {
-  const base = label.trim().replace(/^Results:\s*/i, "") || "Infinite";
+  const base =
+    label.trim().replace(RESULTS_PREFIX_PATTERN, "") || tc("history.infinite");
   const parts = base
     .split(/[·•|,]/)
     .map((part) => part.trim())
     .filter(Boolean);
-  const filterPart = parts.join(" • ") || "Infinite";
+  const filterPart = parts.join(" • ") || tc("history.infinite");
   const stamp = formatResultsDeckStamp(completedAt);
-  return stamp
-    ? `Results: ${filterPart} ${stamp}`
-    : `Results: ${filterPart}`;
+  const prefix = tc("history.resultsPrefix");
+  return stamp ? `${prefix}: ${filterPart} ${stamp}` : `${prefix}: ${filterPart}`;
 }
 
 export function buildResultsDeckName(label: string): string {
-  const trimmed = label.trim() || "Infinite";
-  return trimmed.startsWith("Results:") ? trimmed : `Results: ${trimmed}`;
+  const trimmed = label.trim() || tc("history.infinite");
+  return RESULTS_PREFIX_PATTERN.test(trimmed)
+    ? trimmed
+    : `${tc("history.resultsPrefix")}: ${trimmed}`;
 }
 
 export function infiniteRunLabel(filterLabel: string | null): string {
-  return filterLabel?.trim() || "Infinite";
+  return filterLabel?.trim() || tc("history.infinite");
 }

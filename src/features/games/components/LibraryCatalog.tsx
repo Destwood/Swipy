@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
+import { useT } from "@/features/i18n";
 import type { Game } from "@/features/games/data/games";
 import {
   EMPTY_CATALOG_FILTERS,
@@ -66,6 +67,7 @@ export function LibraryCatalog({
   syncUrl?: boolean;
   renderCard?: (game: Game, index: number) => ReactNode;
 }) {
+  const t = useT();
   const [initial] = useState(() =>
     parseLibraryUrl(syncUrl ? window.location.search : ""),
   );
@@ -138,8 +140,8 @@ export function LibraryCatalog({
 
   const status = query
     ? loading
-      ? `Searching “${query}”…`
-      : `${games.length} results for “${query}”`
+      ? t("catalog.searchingFor", { query })
+      : t("catalog.resultsFor", { count: games.length, query })
     : null;
 
   return (
@@ -172,15 +174,15 @@ export function LibraryCatalog({
             <ul
               className={`${styles.grid} ${docked ? styles.gridDocked : ""}`}
               aria-busy="true"
-              aria-label="Loading games"
+              aria-label={t("catalog.loadingGames")}
             >
               <SkeletonTiles count={24} />
             </ul>
           ) : games.length === 0 && !hasMore && !error ? (
             <div className={styles.empty}>
-              <p className={styles.emptyTitle}>No games found</p>
+              <p className={styles.emptyTitle}>{t("catalog.noGamesFound")}</p>
               <p className={styles.emptyText}>
-                Try different filters or search words.
+                {t("catalog.tryDifferent")}
               </p>
               {catalogFiltersActive(filters) || query ? (
                 <button
@@ -188,7 +190,7 @@ export function LibraryCatalog({
                   className={styles.emptyAction}
                   onClick={resetAll}
                 >
-                  Reset filters
+                  {t("catalog.resetFilters")}
                 </button>
               ) : null}
             </div>
@@ -223,7 +225,7 @@ export function LibraryCatalog({
         </div>
       </div>
       {docked ? (
-        <aside className={styles.dock} aria-label="Filters">
+        <aside className={styles.dock} aria-label={t("catalog.filters")}>
           <FiltersPanel
             filters={filters}
             onFiltersChange={setFilters}
@@ -240,7 +242,7 @@ export function LibraryCatalog({
           type="button"
           className={styles.toTop}
           onClick={scrollToTop}
-          aria-label="Scroll to top"
+          aria-label={t("catalog.scrollTop")}
         >
           <ChevronLeftIcon className={styles.toTopIcon} aria-hidden />
         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale, useLocale, useT } from "@/features/i18n";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppTopBar } from "@/features/shell/components/AppTopBar";
@@ -25,6 +26,8 @@ import { Button, ButtonVariant } from "@/shared/ui/Button";
 import styles from "@/features/session/components/SessionMatchesClient.module.css";
 
 export function SharedMatchesClient() {
+  const t = useT();
+  const { locale } = useLocale();
   const searchParams = useSearchParams();
   const [payload, setPayload] = useState<ShareMatchesPayload | null>(null);
   const [sections, setSections] = useState<AgreementSection[]>([]);
@@ -38,19 +41,19 @@ export function SharedMatchesClient() {
     async function load() {
       const token = searchParams.get("d")?.trim() ?? "";
       if (!token) {
-        setError("Missing share link data.");
+        setError(t("results.share.missing"));
         setReady(true);
         return;
       }
 
       const decoded = decodeShareMatchesToken(token);
       if (!decoded) {
-        setError("This share link is invalid.");
+        setError(t("results.share.invalid"));
         setReady(true);
         return;
       }
       if (isShareMatchesExpired(decoded)) {
-        setError("This share link has expired (links last 7 days).");
+        setError(t("results.share.expired"));
         setPayload(decoded);
         setReady(true);
         return;
@@ -101,7 +104,7 @@ export function SharedMatchesClient() {
       }
 
       if (games.length === 0) {
-        setError("Could not load games for this share link.");
+        setError(t("results.share.loadGames"));
       }
       setReady(true);
     }
@@ -115,9 +118,9 @@ export function SharedMatchesClient() {
   if (!ready) {
     return (
       <MatchResultsPageSkeleton
-        eyebrow="Shared results"
-        title="Matches"
-        subtitle="Loading shared session snapshot…"
+        eyebrow={t("results.sharedResults")}
+        title={t("results.matches")}
+        subtitle={t("results.loadingShared")}
       />
     );
   }
@@ -133,12 +136,14 @@ export function SharedMatchesClient() {
       <div className={styles.scroll}>
         <div className={styles.page}>
           <div className={styles.header}>
-            <p className={styles.eyebrow}>Shared results</p>
-            <h1 className={styles.title}>Matches</h1>
+            <p className={styles.eyebrow}>{t("results.sharedResults")}</p>
+            <h1 className={styles.title}>{t("results.matches")}</h1>
             <p className={styles.subtitle}>
               {payload && !isShareMatchesExpired(payload)
-                ? `Snapshot from a Swipy session · link valid until ${formatShareExpiry(payload.exp)}`
-                : "A shared match list from Swipy."}
+                ? t("results.sharedSnapshot", {
+                    date: formatShareExpiry(payload.exp, intlLocale(locale)),
+                  })
+                : t("results.sharedGeneric")}
             </p>
           </div>
 
@@ -147,10 +152,9 @@ export function SharedMatchesClient() {
           {isSolo && soloGames.length > 0 ? (
             <section className={styles.section}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Liked</h2>
+                <h2 className={styles.sectionTitle}>{t("results.liked")}</h2>
                 <span className={styles.sectionMeta}>
-                  {soloGames.length}{" "}
-                  {soloGames.length === 1 ? "game" : "games"}
+                  {t("results.games", { count: soloGames.length })}
                 </span>
               </div>
               <ul className={styles.heroList}>
@@ -170,10 +174,9 @@ export function SharedMatchesClient() {
             ? sections.map((section, sectionIndex) => (
                 <section key={section.tier.key} className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <h2 className={styles.sectionTitle}>{section.tier.label}</h2>
+                    <h2 className={styles.sectionTitle}>{t("results.tier", { pct: section.tier.minPct })}</h2>
                     <span className={styles.sectionMeta}>
-                      {section.games.length}{" "}
-                      {section.games.length === 1 ? "game" : "games"}
+                      {t("results.games", { count: section.games.length })}
                     </span>
                   </div>
                   <ul
@@ -189,7 +192,7 @@ export function SharedMatchesClient() {
                         variant={sectionIndex === 0 ? "hero" : "compact"}
                         voteMeta={
                           <span className={styles.likeCount}>
-                            {ranked.likes}/{ranked.members} liked
+                            {t("results.likedOf", { likes: ranked.likes, members: ranked.members })}
                           </span>
                         }
                       />
@@ -200,15 +203,15 @@ export function SharedMatchesClient() {
             : null}
 
           {!hasGames && !error ? (
-            <p className={styles.empty}>No games in this share link.</p>
+            <p className={styles.empty}>{t("results.noGamesInShare")}</p>
           ) : null}
 
           <div className={styles.footer}>
             <Button href="/decks" variant={ButtonVariant.Accent}>
-              Browse decks
+              {t("results.browseDecks")}
             </Button>
             <Button href="/" variant={ButtonVariant.Dark}>
-              Home
+              {t("results.home")}
             </Button>
           </div>
         </div>

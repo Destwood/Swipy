@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import type { Deck } from "@/features/decks/data/decks";
 import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 
@@ -98,7 +99,7 @@ export async function insertAccountDeck(input: {
   gameIds: string[];
 }): Promise<Deck> {
   const userId = await getSignedInUserId();
-  if (!userId) throw new Error("Sign in to save this deck to your account.");
+  if (!userId) throw new Error(tc("decks.errors.signInToSave"));
 
   const supabase = createBrowserSupabaseClient();
   const { data, error } = await supabase
@@ -110,7 +111,7 @@ export async function insertAccountDeck(input: {
     })
     .select("id, name, description")
     .single();
-  if (error || !data) throw new Error(error?.message ?? "Failed to save deck");
+  if (error || !data) throw new Error(error?.message ?? tc("decks.errors.saveDeck"));
 
   await replaceDeckGames(data.id, input.gameIds);
   return {
@@ -135,7 +136,7 @@ export async function updateAccountDeck(
     .eq("id", id)
     .select("id, name, description")
     .single();
-  if (error || !data) throw new Error(error?.message ?? "Failed to update deck");
+  if (error || !data) throw new Error(error?.message ?? tc("decks.errors.updateDeck"));
 
   await replaceDeckGames(id, input.gameIds);
   return {

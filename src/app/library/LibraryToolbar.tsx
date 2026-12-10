@@ -12,6 +12,7 @@ import CloseIcon from "@/assets/icons/close.svg";
 import SearchIcon from "@/assets/icons/search.svg";
 import SlidersIcon from "@/assets/icons/sliders.svg";
 import SortIcon from "@/assets/icons/sort.svg";
+import { useT } from "@/features/i18n";
 import type { Game } from "@/features/games/data/games";
 import {
   catalogFiltersActive,
@@ -61,6 +62,7 @@ export function LibraryToolbar({
   canPin,
   onTogglePin,
 }: Props) {
+  const t = useT();
   const listId = useId();
   const panelId = useId();
   const searchRef = useRef<HTMLDivElement>(null);
@@ -229,13 +231,15 @@ export function LibraryToolbar({
   const showList =
     suggestOpen && draft.trim().length >= 2 && (busy || hasFetched);
 
-  const activeChips = buildActiveChips(filters, onFiltersChange);
+  const activeChips = buildActiveChips(t, filters, onFiltersChange);
 
   const doneLabel = resultLoading
-    ? "Loading…"
+    ? t("catalog.loading")
     : resultCount === 0
-      ? "No games found"
-      : `Show ${resultCount}${resultHasMore ? "+" : ""} games`;
+      ? t("catalog.noGamesFound")
+      : resultHasMore
+        ? t("catalog.showGamesMore", { count: resultCount })
+        : t("catalog.showGames", { count: resultCount });
 
   return (
     <div className={styles.root}>
@@ -253,9 +257,9 @@ export function LibraryToolbar({
                 if (draft.trim().length >= 2) setSuggestOpen(true);
               }}
               onKeyDown={onKeyDown}
-              placeholder="Search games…"
+              placeholder={t("catalog.searchPlaceholder")}
               className={styles.input}
-              aria-label="Search games"
+              aria-label={t("catalog.searchLabel")}
               aria-autocomplete="list"
               aria-controls={listId}
               disabled={disabled}
@@ -266,7 +270,7 @@ export function LibraryToolbar({
                 type="button"
                 className={styles.clear}
                 onClick={clear}
-                aria-label="Clear search"
+                aria-label={t("catalog.clearSearch")}
               >
                 <CloseIcon className={styles.clearIcon} aria-hidden />
               </button>
@@ -276,7 +280,7 @@ export function LibraryToolbar({
           {showList ? (
             <ul id={listId} role="listbox" className={styles.suggestions}>
               {busy && suggestions.length === 0 ? (
-                <li className={styles.hint}>Searching…</li>
+                <li className={styles.hint}>{t("catalog.searching")}</li>
               ) : null}
               {suggestions.map((game, i) => (
                 <li key={game.id} role="option" aria-selected={i === activeIndex}>
@@ -294,7 +298,7 @@ export function LibraryToolbar({
                 </li>
               ))}
               {!busy && suggestions.length === 0 ? (
-                <li className={styles.hint}>No matches</li>
+                <li className={styles.hint}>{t("catalog.noMatches")}</li>
               ) : null}
             </ul>
           ) : null}
@@ -304,7 +308,7 @@ export function LibraryToolbar({
           <button
             type="button"
             className={`${styles.iconButton} ${sortOpen ? styles.buttonActive : ""}`}
-            aria-label="Sort"
+            aria-label={t("catalog.sort")}
             aria-haspopup="listbox"
             aria-expanded={sortOpen}
             onClick={() => setSortOpen((v) => !v)}
@@ -312,7 +316,7 @@ export function LibraryToolbar({
             <SortIcon className={styles.buttonIcon} aria-hidden />
           </button>
           {sortOpen ? (
-            <ul role="listbox" aria-label="Sort" className={styles.sortMenu}>
+            <ul role="listbox" aria-label={t("catalog.sort")} className={styles.sortMenu}>
               {SORT_OPTIONS.map((opt) => (
                 <li key={opt.value} role="option" aria-selected={opt.value === sort}>
                   <button
@@ -323,7 +327,7 @@ export function LibraryToolbar({
                       setSortOpen(false);
                     }}
                   >
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </button>
                 </li>
               ))}
@@ -343,7 +347,7 @@ export function LibraryToolbar({
               onClick={() => (panelOpen ? closePanel(false) : setPanelOpen(true))}
             >
               <SlidersIcon className={styles.buttonIcon} aria-hidden />
-              <span className={styles.filtersLabel}>Filters</span>
+              <span className={styles.filtersLabel}>{t("catalog.filters")}</span>
               {activeCount > 0 ? (
                 <span className={styles.filtersCount}>{activeCount}</span>
               ) : null}
@@ -352,7 +356,7 @@ export function LibraryToolbar({
         )}
       </div>
 
-      <div className={styles.chipRow} role="group" aria-label="Active filters">
+      <div className={styles.chipRow} role="group" aria-label={t("catalog.activeFilters")}>
         {activeChips.map((chip) =>
           chip.onRemove ? (
             <span key={chip.key} className={styles.activeChip}>
@@ -360,7 +364,7 @@ export function LibraryToolbar({
               <button
                 type="button"
                 className={styles.activeChipRemove}
-                aria-label={`Remove ${chip.label} filter`}
+                aria-label={t("catalog.removeFilter", { label: chip.label })}
                 onClick={chip.onRemove}
               >
                 <CloseIcon className={styles.activeChipIcon} aria-hidden />
@@ -386,7 +390,7 @@ export function LibraryToolbar({
                 id={panelId}
                 ref={panelRef}
                 role="dialog"
-                aria-label="Filters"
+                aria-label={t("catalog.filters")}
                 aria-modal
                 tabIndex={-1}
                 className={styles.drawer}

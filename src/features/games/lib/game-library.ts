@@ -1,3 +1,4 @@
+import { tc } from "@/features/i18n";
 import { SEED_IGDB_IDS } from "@/features/decks/data/decks";
 import { type Game } from "@/features/games/data/games";
 import {
@@ -160,7 +161,7 @@ export async function hydrateSeedGamesFromIgdb(): Promise<{
     const res = await fetch(`/api/games/by-ids?ids=${ids.join(",")}`);
     const data = (await res.json()) as { results?: Game[]; error?: string };
     if (!res.ok) {
-      return { ok: false, error: data.error ?? "IGDB unavailable" };
+      return { ok: false, error: data.error ?? tc("catalog.loadFailed") };
     }
     const games = data.results ?? [];
     if (games.length > 0) upsertGames(games);
@@ -169,6 +170,6 @@ export async function hydrateSeedGamesFromIgdb(): Promise<{
     }
     return { ok: true };
   } catch {
-    return { ok: false, error: "Network error" };
+    return { ok: false, error: tc("catalog.networkError") };
   }
 }

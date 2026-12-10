@@ -1,3 +1,4 @@
+import { getClientLocale } from "@/features/i18n";
 import type { User } from "@supabase/supabase-js";
 import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 
@@ -20,11 +21,32 @@ export const FUNNY_NICKNAMES = [
   "Zippy Platypus",
 ] as const;
 
+const FUNNY_NICKNAMES_UK = [
+  "Повільний Пінгвін",
+  "Яскравий Коала",
+  "Тихий Сокіл",
+  "Кмітлива Видра",
+  "Пухнастий Борсук",
+  "Прудка Лама",
+  "Затишна Панда",
+  "Дотепний Лис",
+  "Лагідний Лось",
+  "Щасливий Квокка",
+  "Бадьорий Морський Коник",
+  "Спокійний Морж",
+  "Веселий Їжак",
+  "Спритний Аксолотль",
+  "Мрійлива Капібара",
+  "Жвавий Качкодзьоб",
+] as const;
+
 const DISPLAY_NAME_KEY = "swipy.sessionDisplayName";
 
 export function pickRandomNickname(): string {
-  const i = Math.floor(Math.random() * FUNNY_NICKNAMES.length);
-  return FUNNY_NICKNAMES[i]!;
+  const list =
+    getClientLocale() === "uk" ? FUNNY_NICKNAMES_UK : FUNNY_NICKNAMES;
+  const i = Math.floor(Math.random() * list.length);
+  return list[i]!;
 }
 
 export function displayNameFromUser(user: User | null | undefined): string | null {

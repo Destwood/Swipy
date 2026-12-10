@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setActiveDeckId } from "@/features/decks/lib/deck-store";
@@ -20,10 +21,11 @@ function codeFromClipboard(raw: string): string | null {
 }
 
 export function JoinSessionForm() {
+  const t = useT();
   const router = useRouter();
   const [code, setCode] = useState("");
   const { displayName, setDisplayName, ready, askForName } =
-    useSessionDisplayName("Guest");
+    useSessionDisplayName(t("lobby.guest"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +40,7 @@ export function JoinSessionForm() {
         `/session/lobby/${encodeURIComponent(session.code)}`,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to join");
+      setError(e instanceof Error ? e.message : t("lobby.errors.join"));
       setBusy(false);
     }
   }
@@ -49,29 +51,28 @@ export function JoinSessionForm() {
       const raw = await navigator.clipboard.readText();
       const next = codeFromClipboard(raw);
       if (!next) {
-        toast("No session code in clipboard");
+        toast(t("lobby.noCodeInClipboard"));
         return;
       }
       setCode(next);
       setError(null);
     } catch {
-      toast("Could not paste");
+      toast(t("lobby.pasteFailed"));
     }
   }
 
   return (
     <div className={styles.page}>
-      <p className={styles.eyebrow}>Join lobby</p>
-      <h1 className={styles.title}>Enter the code</h1>
+      <p className={styles.eyebrow}>{t("lobby.joinLobby")}</p>
+      <h1 className={styles.title}>{t("lobby.enterCode")}</h1>
       <p className={styles.subtitle}>
-        Enter the host&apos;s code or open their lobby link. Guests pick a
-        nickname; signed-in players join straight away.
+        {t("lobby.joinSubtitle")}
       </p>
 
       <div className={styles.form}>
         {askForName ? (
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>Your name</span>
+          <span className={styles.fieldLabel}>{t("lobby.yourName")}</span>
           <input
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
@@ -84,7 +85,7 @@ export function JoinSessionForm() {
         <div className={styles.field}>
           <div className={styles.fieldHeader}>
             <label htmlFor="join-code" className={styles.fieldLabel}>
-              Code
+              {t("lobby.code")}
             </label>
             <button
               type="button"
@@ -92,14 +93,14 @@ export function JoinSessionForm() {
               onClick={() => void pasteCode()}
               disabled={busy || !ready}
             >
-              Paste
+              {t("lobby.paste")}
             </button>
           </div>
           <input
             id="join-code"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="SWPY-XXXX"
+            placeholder={t("lobby.codePlaceholder")}
             className={styles.codeInput}
             autoComplete="off"
             spellCheck={false}
@@ -116,10 +117,10 @@ export function JoinSessionForm() {
           disabled={busy || !ready || code.trim().length < 6}
           variant={ButtonVariant.Accent}
         >
-          {busy ? "Joining…" : "Join lobby"}
+          {busy ? t("lobby.joining") : t("lobby.joinLobby")}
         </Button>
         <Button href="/session" variant={ButtonVariant.Dark}>
-          Create instead
+          {t("lobby.createInstead")}
         </Button>
       </div>
     </div>

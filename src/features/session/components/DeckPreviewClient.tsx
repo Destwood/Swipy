@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeck } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
@@ -65,12 +67,13 @@ type Props = {
 };
 
 export function DeckPreviewClient({ mode }: Props) {
+  const t = useT();
   const infinite = mode === "infinite";
   const router = useRouter();
   const runStarted = useRef(false);
   const finishing = useRef(false);
   const [deckGames, setDeckGames] = useState<Game[]>([]);
-  const [deckName, setDeckName] = useState("Deck");
+  const [deckName, setDeckName] = useState(() => t("swipe.deckFallback"));
   const [deckReady, setDeckReady] = useState(false);
   const [deckIndex, setDeckIndex] = useState(0);
   const [streamIndex, setStreamIndex] = useState(() =>
@@ -96,7 +99,7 @@ export function DeckPreviewClient({ mode }: Props) {
     ? stream.loading === false && ignoredGames.ready
     : deckReady;
 
-  const filterLabel = infiniteFilterLabel(stream.filters);
+  const filterLabel = infiniteFilterLabel(t, stream.filters);
   const runLabel = infinite ? infiniteRunLabel(filterLabel) : deckName;
   const filterKey = infinite ? filtersToKey(stream.filters) : "";
 
@@ -160,12 +163,15 @@ export function DeckPreviewClient({ mode }: Props) {
       const list = await getActiveDeckGames();
       if (cancelled) return;
       const next = list.filter((game) => !gameIsIgnored(game, blocked));
-      setDeckName(deck?.name ?? "Deck");
+      const resolvedName = deck
+        ? localizeDeck(t, deck).name
+        : t("swipe.deckFallback");
+      setDeckName(resolvedName);
       setDeckGames(next);
       setDeckIndex(0);
       if (!runStarted.current) {
         runStarted.current = true;
-        startSwipeRun({ mode: "deck", label: deck?.name ?? "Deck" });
+        startSwipeRun({ mode: "deck", label: resolvedName });
       }
       setDeckReady(true);
     })();
@@ -214,7 +220,7 @@ export function DeckPreviewClient({ mode }: Props) {
           : "/infinite/matches",
       );
     } catch {
-      toast("Could not save results");
+      toast(t("swipe.saveFailed"));
     } finally {
       finishing.current = false;
     }
@@ -229,7 +235,7 @@ export function DeckPreviewClient({ mode }: Props) {
           : "/infinite/matches",
       );
     } catch {
-      toast("Could not save results");
+      toast(t("swipe.saveFailed"));
     } finally {
       finishing.current = false;
     }
@@ -251,7 +257,7 @@ export function DeckPreviewClient({ mode }: Props) {
   function applyFilters(nextFilters: InfiniteFilterState) {
     const seenIds = games.slice(0, streamIndex).map((game) => game.id);
     rebaseInfiniteSession({
-      label: infiniteRunLabel(infiniteFilterLabel(nextFilters)),
+      label: infiniteRunLabel(infiniteFilterLabel(t, nextFilters)),
       filterKey: filtersToKey(nextFilters),
       seenIds,
     });
@@ -354,7 +360,7 @@ export function DeckPreviewClient({ mode }: Props) {
         onClick={() => setMatchesOpen((open) => !open)}
       >
         <HeartIcon className={styles.chipIcon} aria-hidden />
-        Matches
+        {t("swipe.matches")}
         <span className={styles.chipCount}>{likedCount}</span>
       </button>
       <InfiniteMatchesPopover
@@ -384,7 +390,7 @@ export function DeckPreviewClient({ mode }: Props) {
                 ) : (
                   <ChevronLeftIcon className={styles.chipGlyph} aria-hidden />
                 )}
-                {infinite ? "Home" : "Decks"}
+                {infinite ? t("swipe.home") : t("swipe.decks")}
               </PageBackLink>
               {infinite ? (
                 <button
@@ -394,7 +400,7 @@ export function DeckPreviewClient({ mode }: Props) {
                   onClick={() => setFiltersOpen(true)}
                 >
                   <span className={styles.liveDot} />
-                  Infinite mode
+                  {t("home.infiniteMode")}
                   <SlidersIcon className={styles.chipGlyph} aria-hidden />
                 </button>
               ) : (
@@ -447,11 +453,11 @@ export function DeckPreviewClient({ mode }: Props) {
                 {infinite
                   ? stream.error ??
                     (stream.hasMore || stream.loadingMore
-                      ? "Loading games…"
+                      ? t("swipe.loadingGames")
                       : stream.filters.skipSeen
-                      ? "You have seen everything for these filters. Change them or turn off “Skip recently viewed” in the top left."
-                      : "No games match these filters. Change them in the top left.")
-                  : "Pick a deck first, then swipe it here."}
+                      ? t("swipe.seenEverything")
+                      : t("swipe.noGamesMatch"))
+                  : t("swipe.pickDeckFirst")}
               </p>
             </div>
           </>

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.fixme("theme toggle next to the logo switches light/dark and persists", async ({
+test("theme toggle next to the logo switches light/dark and persists", async ({
   page,
 }) => {
   await page.goto("/");

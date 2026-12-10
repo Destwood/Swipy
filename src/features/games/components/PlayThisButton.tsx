@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { openSteamStore } from "@/features/games/lib/steam";
 import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 import styles from "./PlayThisButton.module.css";
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function PlayThisButton({ steamAppId, className }: Props) {
+  const t = useT();
   if (steamAppId) {
     return (
       <Button
@@ -19,7 +21,7 @@ export function PlayThisButton({ steamAppId, className }: Props) {
         size={ButtonSize.Sm}
         className={className}
       >
-        Play this
+        {t("game.playThis")}
       </Button>
     );
   }
@@ -33,7 +35,7 @@ export function PlayThisButton({ steamAppId, className }: Props) {
       className={[styles.unavailable, className].filter(Boolean).join(" ")}
       aria-disabled
     >
-      No Steam
+      {t("game.noSteam")}
     </Button>
   );
 }

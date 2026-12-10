@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Game } from "@/features/games/data/games";
+import { genreDisplayLabel } from "@/features/games/lib/genre-label";
 import { gameCoverSrc } from "@/features/games/lib/igdb/image";
+import { useT } from "@/features/i18n";
 import { GamePriceBadge } from "./GamePriceBadge";
 import { GenreTag } from "./GenreTag";
 import styles from "./GameCard.module.css";
@@ -25,7 +27,11 @@ function cardBlurb(text: string) {
 }
 
 export function GameCard({ game, dimmed = false }: Props) {
-  const genres = game.genres.filter(Boolean).slice(0, 2);
+  const t = useT();
+  const genres = game.genres
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((genre) => genreDisplayLabel(t, genre));
   const studio =
     game.developer &&
     game.developer !== "Unknown" &&
@@ -42,7 +48,7 @@ export function GameCard({ game, dimmed = false }: Props) {
       <div aria-hidden className={`${styles.skeleton} sw-shimmer`} />
       <Image
         src={steamSrc ?? gameCoverSrc(game.image, "hero")}
-        alt={`${game.title} cover`}
+        alt={t("game.coverAlt", { title: game.title })}
         fill
         className={styles.cover}
         sizes="(max-height: 900px) 70vh, 420px"

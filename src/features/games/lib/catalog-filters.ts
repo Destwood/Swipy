@@ -1,5 +1,8 @@
 import type { Game } from "@/features/games/data/games";
 import { gameHasGenre } from "@/features/games/lib/genre-label";
+import type { MessageKey, Translate } from "@/features/i18n";
+
+export type LabeledOption = { value: string; labelKey: MessageKey };
 
 export type CatalogFilterState = {
   genre: string;
@@ -85,38 +88,38 @@ export const CATALOG_FILTER_OPTIONS = {
     "Puzzle",
   ],
   modes: [
-    { value: "Single", label: "Solo" },
-    { value: "Multiplayer", label: "Multiplayer" },
-    { value: "Co-op", label: "Co-op" },
+    { value: "Single", labelKey: "catalog.modes.single" },
+    { value: "Multiplayer", labelKey: "catalog.modes.multiplayer" },
+    { value: "Co-op", labelKey: "catalog.modes.coop" },
   ],
   players: [
-    { value: "2", label: "2 players" },
-    { value: "3–4", label: "3–4" },
-    { value: "5+", label: "5+" },
+    { value: "2", labelKey: "catalog.players.two" },
+    { value: "3–4", labelKey: "catalog.players.threeFour" },
+    { value: "5+", labelKey: "catalog.players.fivePlus" },
   ],
   platforms: ["PC", "PlayStation", "Xbox", "Nintendo"],
   reviews: [
-    { value: "any", label: "Any" },
-    { value: "positive", label: "Good+" },
-    { value: "very", label: "Great+" },
-    { value: "top", label: "Top" },
+    { value: "any", labelKey: "catalog.reviewOptions.any" },
+    { value: "positive", labelKey: "catalog.reviewOptions.positive" },
+    { value: "very", labelKey: "catalog.reviewOptions.very" },
+    { value: "top", labelKey: "catalog.reviewOptions.top" },
   ],
   eras: [
-    { value: "month", label: "Last month" },
-    { value: "upcoming", label: "Upcoming" },
-    { value: "any", label: "All time" },
+    { value: "month", labelKey: "catalog.eras.month" },
+    { value: "upcoming", labelKey: "catalog.eras.upcoming" },
+    { value: "any", labelKey: "catalog.eras.any" },
   ],
   multi: [
-    { value: "online", label: "Online co-op" },
-    { value: "local", label: "Local / split-screen" },
-    { value: "pvp", label: "PvP" },
+    { value: "online", labelKey: "catalog.multi.online" },
+    { value: "local", labelKey: "catalog.multi.local" },
+    { value: "pvp", labelKey: "catalog.multi.pvp" },
   ],
   vibes: [
-    { value: "cozy", label: "Cozy" },
-    { value: "story", label: "Story-rich" },
-    { value: "hard", label: "Challenging" },
-    { value: "short", label: "Short" },
-    { value: "atmospheric", label: "Atmospheric" },
+    { value: "cozy", labelKey: "catalog.vibes.cozy" },
+    { value: "story", labelKey: "catalog.vibes.story" },
+    { value: "hard", labelKey: "catalog.vibes.hard" },
+    { value: "short", labelKey: "catalog.vibes.short" },
+    { value: "atmospheric", labelKey: "catalog.vibes.atmospheric" },
   ],
 } as const;
 
@@ -144,15 +147,19 @@ function pickNumber(
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
-export function priceLabel(value: number): string {
-  if (value === PRICE_MIN) return "Free";
+export function priceLabel(t: Translate, value: number): string {
+  if (value === PRICE_MIN) return t("catalog.free");
   return `${PRICE_SYMBOL}${value}${value >= PRICE_MAX ? "+" : ""}`;
 }
 
-export function priceRangeLabel(min: number, max: number): string {
-  if (max === PRICE_MIN) return "Free only";
-  if (min === PRICE_MIN && max >= PRICE_MAX) return "Any price";
-  return `${min === PRICE_MIN ? `${PRICE_SYMBOL}0` : priceLabel(min)} – ${priceLabel(max)}`;
+export function priceRangeLabel(
+  t: Translate,
+  min: number,
+  max: number,
+): string {
+  if (max === PRICE_MIN) return t("catalog.freeOnly");
+  if (min === PRICE_MIN && max >= PRICE_MAX) return t("catalog.anyPrice");
+  return `${min === PRICE_MIN ? `${PRICE_SYMBOL}0` : priceLabel(t, min)} – ${priceLabel(t, max)}`;
 }
 
 export function yearRangeLabel(min: number, max: number): string {

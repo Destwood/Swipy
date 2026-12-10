@@ -80,8 +80,8 @@ export function buildShareMatchesUrl(origin: string, token: string): string {
   return `${origin.replace(/\/$/, "")}/share/matches?d=${encodeURIComponent(token)}`;
 }
 
-export function formatShareExpiry(exp: number): string {
-  return new Date(exp).toLocaleString(undefined, {
+export function formatShareExpiry(exp: number, locale?: string): string {
+  return new Date(exp).toLocaleString(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   });

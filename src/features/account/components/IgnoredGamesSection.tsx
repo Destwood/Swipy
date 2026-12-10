@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useT } from "@/features/i18n";
 import { GameListRowSkeleton } from "@/features/games/components/GameListRowSkeleton";
 import { IgnoredRow } from "@/features/games/components/IgnoredRow";
 import type { Game } from "@/features/games/data/games";
@@ -13,6 +14,7 @@ import { useIgnoredGames } from "@/features/games/lib/use-ignored-games";
 import styles from "./IgnoredGamesSection.module.css";
 
 export function IgnoredGamesSection() {
+  const t = useT();
   const ignored = useIgnoredGames();
   const [games, setGames] = useState<Game[]>([]);
   const [gamesLoading, setGamesLoading] = useState(false);
@@ -59,7 +61,7 @@ export function IgnoredGamesSection() {
       <ul
         className={styles.list}
         aria-busy="true"
-        aria-label="Loading ignored games"
+        aria-label={t("account.ignored.loading")}
       >
         {Array.from({ length: Math.min(ignored.entries.length, 6) }, (_, i) => (
           <GameListRowSkeleton key={`sk-${i}`} showAction />
@@ -71,13 +73,12 @@ export function IgnoredGamesSection() {
   if (games.length === 0) {
     return (
       <div className={styles.empty}>
-        <p className={styles.emptyTitle}>Nothing ignored yet</p>
+        <p className={styles.emptyTitle}>{t("account.ignored.emptyTitle")}</p>
         <p className={styles.emptyText}>
-          In Infinite mode, use the trash button to hide a game. You can
-          restore it from this list.
+          {t("account.ignored.emptyText")}
         </p>
         <Link href="/infinite" className={styles.emptyLink}>
-          Open Infinite mode
+          {t("account.ignored.openInfinite")}
         </Link>
       </div>
     );
@@ -90,19 +91,22 @@ export function IgnoredGamesSection() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search ignored games…"
-          aria-label="Search ignored games"
+          placeholder={t("account.ignored.searchPlaceholder")}
+          aria-label={t("account.ignored.searchLabel")}
           className={styles.search}
           autoComplete="off"
         />
         <span className={styles.count}>
           {visible.length === games.length
-            ? `${games.length} ${games.length === 1 ? "game" : "games"}`
-            : `${visible.length} of ${games.length}`}
+            ? t("account.ignored.count", { count: games.length })
+            : t("account.ignored.countOf", {
+                visible: visible.length,
+                total: games.length,
+              })}
         </span>
       </div>
       {visible.length === 0 ? (
-        <p className={styles.noMatches}>No ignored games match “{query.trim()}”.</p>
+        <p className={styles.noMatches}>{t("account.ignored.noMatches", { query: query.trim() })}</p>
       ) : (
         <ul className={styles.list}>
           {visible.map((game) => (

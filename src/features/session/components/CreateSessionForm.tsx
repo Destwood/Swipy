@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeDeck } from "@/features/decks/lib/deck-label";
+import { useT } from "@/features/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -17,12 +19,13 @@ import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 import styles from "./CreateSessionForm.module.css";
 
 export function CreateSessionForm() {
+  const t = useT();
   const router = useRouter();
   const [decks, setDecks] = useState<Deck[]>([]);
   const [deckId, setDeckId] = useState("");
   const [decksLoading, setDecksLoading] = useState(true);
   const { displayName, setDisplayName, ready, askForName } =
-    useSessionDisplayName("Host");
+    useSessionDisplayName(t("lobby.host"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionCode, setSessionCode] = useState("");
@@ -63,12 +66,13 @@ export function CreateSessionForm() {
         `/session/lobby/${encodeURIComponent(session.code)}`,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create session");
+      setError(e instanceof Error ? e.message : t("lobby.errors.createSession"));
       setBusy(false);
     }
   }
 
   const selected = decks.find((d) => d.id === deckId);
+  const localizedSelected = selected ? localizeDeck(t, selected) : undefined;
   const canOpenLobby = Boolean(deckId) && Boolean(sessionCode) && !busy && ready && !decksLoading;
 
   return (
@@ -76,7 +80,7 @@ export function CreateSessionForm() {
       <div className={styles.card}>
         {askForName ? (
           <label className={styles.field}>
-            <span className={styles.fieldLabel}>Your name</span>
+            <span className={styles.fieldLabel}>{t("lobby.yourName")}</span>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
@@ -87,24 +91,26 @@ export function CreateSessionForm() {
         ) : null}
 
         <div className={styles.field}>
-          <span className={styles.fieldLabel}>Deck</span>
+          <span className={styles.fieldLabel}>{t("lobby.deck")}</span>
           <div className={styles.deckRow}>
             <div className={styles.deckInfo}>
               {decksLoading ? (
-                <div aria-busy="true" aria-label="Loading deck">
+                <div aria-busy="true" aria-label={t("lobby.loadingDeck")}>
                   <div className={`${styles.skeletonName} sw-shimmer`} />
                   <div className={`${styles.skeletonHint} sw-shimmer`} />
                 </div>
               ) : selected ? (
                 <>
-                  <span className={styles.deckName}>{selected.name}</span>
+                  <span className={styles.deckName}>{localizedSelected?.name}</span>
                   <span className={styles.deckHint}>
-                    {selected.description ??
-                      `${selected.gameIds.length} games in this deck`}
+                    {localizedSelected?.description ??
+                      t("lobby.gamesInDeck", {
+                        count: selected.gameIds.length,
+                      })}
                   </span>
                 </>
               ) : (
-                <span className={styles.deckEmpty}>Select deck</span>
+                <span className={styles.deckEmpty}>{t("lobby.selectDeck")}</span>
               )}
             </div>
             <Button
@@ -113,13 +119,13 @@ export function CreateSessionForm() {
               size={ButtonSize.Sm}
               className={styles.deckAction}
             >
-              {selected ? "Change deck" : "Select deck"}
+              {selected ? t("lobby.changeDeck") : t("lobby.selectDeck")}
             </Button>
           </div>
         </div>
 
         <Link href="/decks/new" className={styles.newDeckLink}>
-          Or create a new deck →
+          {t("lobby.createNewDeck")}
         </Link>
       </div>
 
@@ -132,10 +138,10 @@ export function CreateSessionForm() {
           disabled={!canOpenLobby}
           variant={ButtonVariant.Accent}
         >
-          {busy ? "Creating…" : "Open lobby"}
+          {busy ? t("lobby.creating") : t("lobby.openLobby")}
         </Button>
         <Button href="/session/join" variant={ButtonVariant.Dark}>
-          Join lobby
+          {t("lobby.joinLobby")}
         </Button>
       </div>
     </div>

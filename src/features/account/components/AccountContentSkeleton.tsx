@@ -1,9 +1,13 @@
+"use client";
+
+import { useT } from "@/features/i18n";
 import styles from "./AccountShell.module.css";
 import sk from "./AccountContentSkeleton.module.css";
 
 export function AccountContentSkeleton() {
+  const t = useT();
   return (
-    <div className={styles.body} aria-busy="true" aria-label="Loading account">
+    <div className={styles.body} aria-busy="true" aria-label={t("account.loading")}>
       <div className={styles.panel}>
         <div className={`${sk.panelTitle} sw-shimmer`} />
         <div className={styles.identity}>

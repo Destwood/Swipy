@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/features/i18n";
 import { Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DecksList } from "@/features/decks/components/DecksList";
@@ -11,6 +12,7 @@ import { PageBackLink } from "@/shared/ui/PageBackLink";
 import styles from "./page.module.css";
 
 function SessionPickDeckPageInner() {
+  const t = useT();
   const router = useRouter();
   const intent = useSearchParams().get("intent");
   const solo = intent === "solo";
@@ -35,12 +37,14 @@ function SessionPickDeckPageInner() {
         <DecksList
           mode="pick"
           onPick={onPick}
-          pickHint={solo ? "Pick one deck to play alone." : undefined}
+          pickHint={solo ? t("pickDeck.soloHint") : undefined}
           back={
             solo ? (
-              <PageBackLink href="/">← Home</PageBackLink>
+              <PageBackLink href="/">{t("pickDeck.backHome")}</PageBackLink>
             ) : (
-              <PageBackLink href="/session">← Session</PageBackLink>
+              <PageBackLink href="/session">
+                {t("pickDeck.backSession")}
+              </PageBackLink>
             )
           }
         />

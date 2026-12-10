@@ -2,6 +2,13 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
+import {
+  getClientLocale,
+  intlLocale,
+  useT,
+  type MessageKey,
+  type Translate,
+} from "@/features/i18n";
 import { AccountContentSkeleton } from "@/features/account/components/AccountContentSkeleton";
 import { AccountShell } from "@/features/account/components/AccountShell";
 import shell from "@/features/account/components/AccountShell.module.css";
@@ -13,64 +20,71 @@ import { FilterChip } from "@/shared/ui/FilterChip";
 import { toast } from "@/shared/ui/toast";
 import styles from "./AccountIntegrationsPage.module.css";
 
-const MODE_OPTIONS: { value: SteamLibraryMode; label: string }[] = [
-  { value: "all", label: "Show everything" },
-  { value: "hide-owned", label: "Hide games I own" },
-  { value: "only-owned", label: "Only games I own" },
-  { value: "only-wishlist", label: "Only my wishlist" },
+const MODE_OPTIONS: { value: SteamLibraryMode; labelKey: MessageKey }[] = [
+  { value: "all", labelKey: "account.integrations.modeAll" },
+  { value: "hide-owned", labelKey: "account.integrations.modeHideOwned" },
+  { value: "only-owned", labelKey: "account.integrations.modeOnlyOwned" },
+  { value: "only-wishlist", labelKey: "account.integrations.modeOnlyWishlist" },
 ];
 
-const RESULT_MESSAGES: Record<string, string> = {
-  connected: "Steam connected",
-  taken: "This Steam account is already linked to another Swipy account",
-  "sync-failed": "Steam connected, but the first sync failed. Try Sync again",
-  error: "Could not connect Steam. Try again",
+const RESULT_MESSAGES: Record<string, MessageKey> = {
+  connected: "account.integrations.resultConnected",
+  taken: "account.integrations.resultTaken",
+  "sync-failed": "account.integrations.resultSyncFailed",
+  error: "account.integrations.resultError",
 };
 
 type Props = { result?: string };
 
-function libraryNote(link: SteamLink, ownedCount: number): string {
+function libraryNote(t: Translate, link: SteamLink, ownedCount: number): string {
   switch (link.libraryStatus) {
     case "private":
-      return "Your game library is private. In Steam open Profile → Edit Profile → Privacy Settings and set Game details to Public, then sync again.";
+      return t("account.integrations.libraryPrivate");
     case "error":
-      return "Could not read your library from Steam. Try syncing again later.";
+      return t("account.integrations.libraryError");
     case "pending":
-      return "Waiting for the first sync.";
+      return t("account.integrations.waitingFirstSync");
     default:
-      return `${ownedCount} games in your library.`;
+      return t("account.integrations.libraryCount", { count: ownedCount });
   }
 }
 
-function wishlistNote(link: SteamLink, wishlistCount: number): string {
+function wishlistNote(
+  t: Translate,
+  link: SteamLink,
+  wishlistCount: number,
+): string {
   switch (link.wishlistStatus) {
     case "empty":
-      return "No wishlist found. It is empty or hidden — Steam shows it only when Game details are public.";
+      return t("account.integrations.wishlistEmpty");
     case "error":
-      return "Could not read your wishlist from Steam. Try syncing again later.";
+      return t("account.integrations.wishlistError");
     case "pending":
-      return "Waiting for the first sync.";
+      return t("account.integrations.waitingFirstSync");
     default:
-      return `${wishlistCount} games on your wishlist.`;
+      return t("account.integrations.wishlistCount", { count: wishlistCount });
   }
 }
 
-function syncedLabel(iso: string | null): string {
-  if (!iso) return "Never synced";
-  return `Synced ${new Date(iso).toLocaleString()}`;
+function syncedLabel(t: Translate, iso: string | null): string {
+  if (!iso) return t("account.integrations.neverSynced");
+  return t("account.integrations.synced", {
+    date: new Date(iso).toLocaleString(intlLocale(getClientLocale())),
+  });
 }
 
 export function AccountIntegrationsPage({ result }: Props) {
+  const t = useT();
   const steam = useSteamConnection();
 
   useEffect(() => {
-    const message = result ? RESULT_MESSAGES[result] : undefined;
-    if (message) toast(message);
-  }, [result]);
+    const key = result ? RESULT_MESSAGES[result] : undefined;
+    if (key) toast(t(key));
+  }, [result, t]);
 
   if (!steam.ready) {
     return (
-      <AccountShell title="Integrations">
+      <AccountShell title={t("account.integrations.title")}>
         <AccountContentSkeleton />
       </AccountShell>
     );
@@ -80,18 +94,26 @@ export function AccountIntegrationsPage({ result }: Props) {
 
   async function onSync() {
     const ok = await steam.sync();
-    toast(ok ? "Steam library updated" : "Sync failed. Try again later");
+    toast(
+      ok
+        ? t("account.integrations.syncOk")
+        : t("account.integrations.syncFail"),
+    );
   }
 
   async function onDisconnect() {
     const ok = await steam.disconnect();
-    toast(ok ? "Steam disconnected" : "Could not disconnect Steam");
+    toast(
+      ok
+        ? t("account.integrations.disconnectOk")
+        : t("account.integrations.disconnectFail"),
+    );
   }
 
   return (
-    <AccountShell title="Integrations">
+    <AccountShell title={t("account.integrations.title")}>
       <section className={shell.panel}>
-        <h2 className={shell.panelTitle}>Steam</h2>
+        <h2 className={shell.panelTitle}>{t("account.integrations.steam")}</h2>
 
         {link ? (
           <>
@@ -113,18 +135,18 @@ export function AccountIntegrationsPage({ result }: Props) {
               </div>
               <div className={shell.identityText}>
                 <p className={shell.displayName}>
-                  {link.personaName ?? "Steam account"}
+                  {link.personaName ?? t("account.integrations.steamAccount")}
                 </p>
-                <p className={shell.email}>{syncedLabel(link.lastSyncedAt)}</p>
+                <p className={shell.email}>{syncedLabel(t, link.lastSyncedAt)}</p>
               </div>
             </div>
 
-            <p className={styles.note}>{libraryNote(link, steam.ownedCount)}</p>
+            <p className={styles.note}>{libraryNote(t, link, steam.ownedCount)}</p>
             <p className={styles.note}>
-              {wishlistNote(link, steam.wishlistCount)}
+              {wishlistNote(t, link, steam.wishlistCount)}
             </p>
 
-            <p className={styles.groupLabel}>Games feed</p>
+            <p className={styles.groupLabel}>{t("account.integrations.gamesFeed")}</p>
             <div className={styles.chips}>
               {MODE_OPTIONS.map((option) => (
                 <FilterChip
@@ -132,13 +154,12 @@ export function AccountIntegrationsPage({ result }: Props) {
                   active={steam.mode === option.value}
                   onClick={() => steam.setMode(option.value)}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </FilterChip>
               ))}
             </div>
             <p className={styles.note}>
-              Applies to the Games library and infinite swiping. Games without a
-              Steam page are only hidden by “Only …” modes.
+              {t("account.integrations.feedNote")}
             </p>
 
             <div className={shell.actions}>
@@ -149,7 +170,9 @@ export function AccountIntegrationsPage({ result }: Props) {
                 disabled={steam.busy}
                 onClick={() => void onSync()}
               >
-                {steam.busy ? "Working…" : "Sync now"}
+                {steam.busy
+                  ? t("account.integrations.working")
+                  : t("account.integrations.syncNow")}
               </Button>
               {link.profileUrl ? (
                 <Button
@@ -159,7 +182,7 @@ export function AccountIntegrationsPage({ result }: Props) {
                   variant={ButtonVariant.Soft}
                   size={ButtonSize.Sm}
                 >
-                  Steam profile
+                  {t("account.integrations.steamProfile")}
                 </Button>
               ) : null}
               <Button
@@ -169,16 +192,14 @@ export function AccountIntegrationsPage({ result }: Props) {
                 disabled={steam.busy}
                 onClick={() => void onDisconnect()}
               >
-                Disconnect
+                {t("account.integrations.disconnect")}
               </Button>
             </div>
           </>
         ) : (
           <>
             <p className={styles.note}>
-              Connect your Steam account to hide games you already own, browse
-              only your library or wishlist, and keep them in sync. Swipy never
-              sees your Steam password.
+              {t("account.integrations.connectNote")}
             </p>
             <div className={shell.actions}>
               <Button
@@ -187,7 +208,7 @@ export function AccountIntegrationsPage({ result }: Props) {
                 size={ButtonSize.Sm}
                 onClick={() => window.location.assign("/api/steam/connect")}
               >
-                Connect Steam
+                {t("account.integrations.connect")}
               </Button>
             </div>
           </>
@@ -195,7 +216,7 @@ export function AccountIntegrationsPage({ result }: Props) {
       </section>
 
       <section className={shell.panel}>
-        <h2 className={shell.panelTitle}>Discord</h2>
+        <h2 className={shell.panelTitle}>{t("account.integrations.discord")}</h2>
         <div className={shell.actions}>
           <Button
             type="button"
@@ -203,7 +224,7 @@ export function AccountIntegrationsPage({ result }: Props) {
             size={ButtonSize.Sm}
             disabled
           >
-            Discord: coming soon
+            {t("account.integrations.discordSoon")}
           </Button>
         </div>
       </section>

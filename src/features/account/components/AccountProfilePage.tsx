@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useT } from "@/features/i18n";
 import { useAuthUser } from "@/features/auth/lib/use-auth-user";
 import { googleAvatarUrl } from "@/features/auth/lib/google-avatar";
 import { AccountContentSkeleton } from "@/features/account/components/AccountContentSkeleton";
@@ -11,12 +12,13 @@ import { createBrowserSupabaseClient } from "@/shared/supabase/client";
 import { Button, ButtonSize, ButtonVariant } from "@/shared/ui/Button";
 
 export function AccountProfilePage() {
+  const t = useT();
   const { user, ready } = useAuthUser();
   const router = useRouter();
 
   if (!ready || !user) {
     return (
-      <AccountShell title="Profile">
+      <AccountShell title={t("account.profile.title")}>
         <AccountContentSkeleton />
       </AccountShell>
     );
@@ -26,7 +28,7 @@ export function AccountProfilePage() {
     user.user_metadata?.full_name ||
     user.user_metadata?.name ||
     user.email?.split("@")[0] ||
-    "Account";
+    t("auth.account");
   const avatarUrl = googleAvatarUrl(user);
   const initial = displayName.slice(0, 1).toUpperCase();
 
@@ -37,7 +39,7 @@ export function AccountProfilePage() {
   }
 
   return (
-    <AccountShell title="Profile">
+    <AccountShell title={t("account.profile.title")}>
       <section className={shell.panel}>
         <div className={shell.identity}>
           <div className={shell.avatar}>
@@ -63,7 +65,7 @@ export function AccountProfilePage() {
 
         <div className={shell.actions}>
           <Button href="/decks" variant={ButtonVariant.Soft} size={ButtonSize.Sm}>
-            My decks
+            {t("account.profile.myDecks")}
           </Button>
           <Button
             type="button"
@@ -71,7 +73,7 @@ export function AccountProfilePage() {
             size={ButtonSize.Sm}
             onClick={() => void signOut()}
           >
-            Sign out
+            {t("auth.signOut")}
           </Button>
         </div>
       </section>

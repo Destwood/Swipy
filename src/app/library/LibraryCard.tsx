@@ -4,6 +4,7 @@ import Image from "next/image";
 import CheckIcon from "@/assets/icons/check.svg";
 import { GameFavoriteButton } from "@/features/games/components/GameFavoriteButton";
 import { GameHoverPreview } from "@/features/games/components/GameHoverPreview";
+import { useT } from "@/features/i18n";
 import type { Game } from "@/features/games/data/games";
 import { gameCoverSrc } from "@/features/games/lib/igdb/image";
 import { openSteamStore } from "@/features/games/lib/steam";
@@ -12,12 +13,15 @@ import { HoverLift } from "@/shared/ui/HoverLift";
 import styles from "./page.module.css";
 
 function PriceOverlay({ appId }: { appId?: string }) {
+  const t = useT();
   const prices = useSteamPrices(appId ? [appId] : []);
   const price = appId ? (prices[appId] ?? null) : null;
   if (!price) return null;
 
   if (price.free) {
-    return <span className={`${styles.price} ${styles.priceFree}`}>Free</span>;
+    return <span className={`${styles.price} ${styles.priceFree}`}>
+        {t("game.free")}
+      </span>;
   }
 
   const discounted = price.discountPercent > 0;
@@ -43,6 +47,7 @@ export function LibraryCard({
   priority: boolean;
   selection?: { selected: boolean; onToggle: () => void };
 }) {
+  const t = useT();
   const hasArtTitle = game.id.startsWith("steam-");
   const appId = game.steamAppId;
 
@@ -83,7 +88,10 @@ export function LibraryCard({
           type="button"
           className={styles.tile}
           aria-pressed={selection.selected}
-          aria-label={`${selection.selected ? "Remove" : "Add"} ${game.title}`}
+          aria-label={t(
+            selection.selected ? "game.deselect" : "game.select",
+            { title: game.title },
+          )}
           onClick={(event) => {
             if ((event.ctrlKey || event.metaKey) && appId) {
               event.preventDefault();
@@ -113,7 +121,7 @@ export function LibraryCard({
             type="button"
             className={styles.tile}
             onClick={() => openSteamStore(appId)}
-            aria-label={`Open ${game.title} in Steam`}
+            aria-label={t("game.openGameInSteam", { title: game.title })}
           >
             {content}
           </button>

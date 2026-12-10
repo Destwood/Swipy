@@ -1,10 +1,10 @@
 import type { Game } from "@/features/games/data/games";
 
 export const SORT_OPTIONS = [
-  { value: "popular", label: "Popular" },
-  { value: "rating", label: "Rating" },
-  { value: "name", label: "Name" },
-  { value: "year", label: "Year" },
+  { value: "popular", labelKey: "catalog.sortOptions.popular" },
+  { value: "rating", labelKey: "catalog.sortOptions.rating" },
+  { value: "name", labelKey: "catalog.sortOptions.name" },
+  { value: "year", labelKey: "catalog.sortOptions.year" },
 ] as const;
 
 export type SortValue = (typeof SORT_OPTIONS)[number]["value"];

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useT } from "@/features/i18n";
 import type { Game } from "@/features/games/data/games";
 import styles from "./IgnoredRow.module.css";
 
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function IgnoredRow({ game, onRestore }: Props) {
+  const t = useT();
   return (
     <li className={styles.row}>
       <div className={styles.thumbnail}>
@@ -28,10 +30,10 @@ export function IgnoredRow({ game, onRestore }: Props) {
       <button
         type="button"
         className={styles.remove}
-        aria-label={`Remove ${game.title} from ignored games`}
+        aria-label={t("game.removeFromIgnored", { title: game.title })}
         onClick={onRestore}
       >
-        Remove
+        {t("game.remove")}
       </button>
     </li>
   );

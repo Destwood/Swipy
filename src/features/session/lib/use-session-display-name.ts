@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tc } from "@/features/i18n";
 import { useAuthUser } from "@/features/auth/lib/use-auth-user";
 import {
   displayNameFromUser,
@@ -30,7 +31,7 @@ export function useSessionDisplayName(guestFallback = "") {
   }, [authReady, user, guestFallback]);
 
   const displayName = isLoggedIn
-    ? (accountName ?? (guestFallback || "Player"))
+    ? (accountName ?? (guestFallback || tc("lobby.player")))
     : guestName;
 
   function setDisplayName(value: string) {
